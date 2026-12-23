@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FreshMart 3D v28 • Virtual Supermarket</title>
+  <title>FreshMart 3D v29 • Virtual Supermarket</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -16,11 +16,11 @@
     #canvas-container { width: 100%; height: 100%; display: block; position: relative; cursor: grab; }
     #canvas-container:active { cursor: grabbing; }
     .glass {
-      background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
     }
     .glass-dark {
-      background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
     .sheet-enter { transform: translateY(0%); opacity: 1; pointer-events: auto; }
@@ -40,12 +40,13 @@
   <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 pointer-events-none">
     <div class="glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-        v28
+        v29
       </div>
       <div class="leading-tight">
         <div class="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
           <span>FreshMart 3D</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v28</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v29</span>
+          <span id="compass-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-sky-300">N 0°</span>
         </div>
         <div class="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -75,12 +76,12 @@
   <div class="fixed left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 px-3 pointer-events-none w-full max-w-lg" style="top: 68px;">
     <button id="gyro-toggle" class="glass pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 hover:bg-white transition active:scale-95">
       <span id="gyro-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-      <span>Gyro:</span>
+      <span>Gyro 360:</span>
       <span id="gyro-state">OFF</span>
     </button>
 
     <button id="gyro-recenter" class="glass-dark pointer-events-auto text-emerald-300 rounded-full px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-900 transition active:scale-95">
-      Recenter
+      Lock Front
     </button>
 
     <button id="step-toggle" class="glass pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 hover:bg-white transition active:scale-95">
@@ -110,11 +111,11 @@
     </button>
   </div>
 
-  <!-- Collapsible Sensor Debug Bar (hidden by default so viewport stays open) -->
+  <!-- Collapsible Sensor Debug Bar -->
   <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 114px;">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 font-semibold">
-        <span class="text-slate-400">v28 • HTTPS:</span>
+        <span class="text-slate-400">v29 • HTTPS:</span>
         <span id="dbg-secure" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-200">Checking...</span>
       </div>
       <button id="dbg-hide-btn" class="text-slate-400 hover:text-white text-xs font-semibold px-1">Hide</button>
@@ -131,7 +132,7 @@
   <!-- Hint Banner -->
   <div id="nav-hint" class="fixed left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700" style="bottom: 165px;">
     <div class="glass-dark text-white/95 rounded-full px-3.5 py-1 text-[10px] sm:text-xs font-medium tracking-wide whitespace-nowrap shadow-lg">
-      v28 • Drag to look • D-pad or floor rings to walk
+      v29 • Turn 180° with phone • Tap Lock Front to reset
     </div>
   </div>
 
@@ -216,7 +217,7 @@
   </div>
 
   <script>
-    const VERSION = 'v28';
+    const VERSION = 'v29';
     const toastEl = document.getElementById('toast');
     const toastText = document.getElementById('toast-text');
     let toastTimer = null;
@@ -265,7 +266,7 @@
 
     let cameraYaw = 0, cameraPitch = -0.02;
     let manualYaw = 0, manualPitch = -0.02;
-    let gyroYawDelta = 0, gyroPitchDelta = 0;
+    let gyroYawTarget = 0, gyroPitchTarget = 0;
 
     let currentCamPos = WAYPOINTS[0].pos.clone();
     let targetCamPos = WAYPOINTS[0].pos.clone();
@@ -274,10 +275,12 @@
     let isDragging = false, dragDistance = 0;
     let lastPointerPos = { x: 0, y: 0 };
 
-    // Gyro state (non-blocking, bounded delta so high beta/gamma never freezes view)
+    // True 360 Compass/Heading Gyro state
     let gyroEnabled = false;
-    let gyroBaseBeta = null, gyroBaseGamma = null, gyroBaseAlpha = null;
+    let headingBase = null;
+    let pitchBase = null;
     let orientEventCount = 0;
+    let activeOrientEvent = 'deviceorientation';
 
     // Step walk state
     let stepWalkEnabled = false, stepSensitivity = 'high';
@@ -295,6 +298,17 @@
     let cashierHitMeshes = [];
     let audioCtx = null, audioPlaying = false, audioInterval = null, masterGain = null;
 
+    function degToCompass(deg) {
+      const d = ((deg % 360) + 360) % 360;
+      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      return `${dirs[Math.round(d / 45) % 8]} ${Math.round(d)}°`;
+    }
+
+    function shortestAngleDiffRad(targetDeg, baseDeg) {
+      let diff = ((targetDeg - baseDeg + 540) % 360) - 180;
+      return THREE.MathUtils.degToRad(-diff);
+    }
+
     function initDebugBar() {
       const secureBadge = document.getElementById('dbg-secure');
       if (window.isSecureContext) {
@@ -309,37 +323,53 @@
       document.getElementById('dbg-hide-btn').addEventListener('click', () => bar.classList.add('hidden'));
     }
 
-    function recenterGyro() {
-      gyroBaseAlpha = null;
-      gyroBaseBeta = null;
-      gyroBaseGamma = null;
-      gyroYawDelta = 0;
-      gyroPitchDelta = 0;
+    function lockFrontDirection() {
+      headingBase = null;
+      pitchBase = null;
+      gyroYawTarget = 0;
+      gyroPitchTarget = 0;
+      manualYaw = 0;
       manualPitch = 0;
-      showToast(`${VERSION} • Gyro recentered`);
+      showToast(`${VERSION} • Front locked to current direction`);
     }
 
     function handleDeviceOrientation(e) {
-      if (e.beta === null || e.gamma === null) return;
+      if (e.beta === null && e.alpha === null) return;
       orientEventCount += 1;
-      document.getElementById('dbg-orient').textContent = `b:${e.beta.toFixed(0)} g:${e.gamma.toFixed(0)}`;
+
+      // Prefer true compass heading (iOS Safari) or absolute alpha (Android)
+      let heading = null;
+      if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+        // Convert alpha so turning 180° around rotates view 180°
+        heading = (360 - e.alpha) % 360;
+      }
+
+      const compassEl = document.getElementById('compass-pill');
+      if (heading !== null && compassEl) compassEl.textContent = degToCompass(heading);
+
+      const b = typeof e.beta === 'number' ? e.beta.toFixed(0) : '-';
+      const g = typeof e.gamma === 'number' ? e.gamma.toFixed(0) : '-';
+      const h = heading !== null ? heading.toFixed(0) : '-';
+      document.getElementById('dbg-orient').textContent = `h:${h} b:${b} g:${g}`;
       document.getElementById('dbg-orient-cnt').textContent = orientEventCount;
 
       if (!gyroEnabled) return;
 
-      if (gyroBaseBeta === null) {
-        gyroBaseAlpha = e.alpha || 0;
-        gyroBaseBeta = e.beta;
-        gyroBaseGamma = e.gamma;
-        return;
+      if (heading !== null && headingBase === null) headingBase = heading;
+      if (typeof e.beta === 'number' && pitchBase === null) pitchBase = e.beta;
+
+      // Full 360° yaw when turning body/phone around
+      if (heading !== null && headingBase !== null) {
+        gyroYawTarget = shortestAngleDiffRad(heading, headingBase);
       }
 
-      // Bounded relative tilt so holding at 80-90 deg stays responsive & never sinks
-      const dBeta = THREE.MathUtils.clamp(e.beta - gyroBaseBeta, -45, 45);
-      const dGamma = THREE.MathUtils.clamp(e.gamma - gyroBaseGamma, -45, 45);
-
-      gyroPitchDelta = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dBeta * 0.65), -0.52, 0.42);
-      gyroYawDelta = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dGamma * 0.6), -0.75, 0.75);
+      // Gentle relative pitch (clamped so floor/ceiling never flips over)
+      if (typeof e.beta === 'number' && pitchBase !== null) {
+        const dBeta = THREE.MathUtils.clamp(e.beta - pitchBase, -45, 45);
+        gyroPitchTarget = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dBeta * 0.55), -0.45, 0.35);
+      }
     }
 
     async function toggleGyroLook() {
@@ -353,21 +383,26 @@
             if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return showToast('Permission denied');
           }
           gyroEnabled = true;
-          recenterGyro();
+          lockFrontDirection();
+          activeOrientEvent = 'deviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
           window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+          if (activeOrientEvent === 'deviceorientationabsolute') {
+            window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, { passive: true });
+          }
           dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse');
           stateEl.textContent = 'ON';
-          showToast(`${VERSION} • Gyro ON`);
+          showToast(`${VERSION} • Gyro 360 ON — Turn 180° to see behind`);
         } catch {
-          showToast('Could not enable Gyro');
+          showToast('Could not enable Gyro 360');
         }
       } else {
         gyroEnabled = false;
-        gyroYawDelta = 0; gyroPitchDelta = 0;
+        gyroYawTarget = 0; gyroPitchTarget = 0;
         window.removeEventListener('deviceorientation', handleDeviceOrientation);
+        window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation);
         dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse');
         stateEl.textContent = 'OFF';
-        showToast(`${VERSION} • Gyro OFF`);
+        showToast(`${VERSION} • Gyro 360 OFF`);
       }
     }
 
@@ -433,7 +468,7 @@
     }
 
     document.getElementById('gyro-toggle').addEventListener('click', toggleGyroLook);
-    document.getElementById('gyro-recenter').addEventListener('click', recenterGyro);
+    document.getElementById('gyro-recenter').addEventListener('click', lockFrontDirection);
     document.getElementById('step-toggle').addEventListener('click', toggleStepWalk);
     document.getElementById('step-sens').addEventListener('change', (e) => { stepSensitivity = e.target.value; showToast(`Sens: ${e.target.value.toUpperCase()}`); });
     document.getElementById('test-step-btn').addEventListener('click', () => { advanceOneStep(); showToast(`Step ${stepCount}`); });
@@ -504,7 +539,8 @@
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 256, 256);
       ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
-      ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128); ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
+      ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128);
+      ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
       const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 20);
       return tex;
     }
@@ -739,8 +775,8 @@
         targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + dz, -9.2, 11.2);
       }
 
-      const desiredYaw = manualYaw + (gyroEnabled ? gyroYawDelta : 0);
-      const desiredPitch = THREE.MathUtils.clamp(manualPitch + (gyroEnabled ? gyroPitchDelta : 0), -0.6, 0.5);
+      const desiredYaw = manualYaw + (gyroEnabled ? gyroYawTarget : 0);
+      const desiredPitch = THREE.MathUtils.clamp(manualPitch + (gyroEnabled ? gyroPitchTarget : 0), -0.55, 0.45);
 
       currentCamPos.lerp(targetCamPos, 1 - Math.exp(-7.5 * dt));
       cameraYaw += (desiredYaw - cameraYaw) * (1 - Math.exp(-12 * dt));
