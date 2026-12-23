@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FreshMart 3D v32 • Virtual Supermarket</title>
+  <title>FreshMart 3D v33 • Virtual Supermarket</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -48,12 +48,12 @@
   <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 pointer-events-none">
     <div class="glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-        v32
+        v33
       </div>
       <div class="leading-tight">
         <div class="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
           <span>FreshMart 3D</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v32</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v33</span>
           <span id="compass-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-sky-300">N 0°</span>
         </div>
         <div class="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
@@ -133,7 +133,7 @@
   <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 114px;">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 font-semibold">
-        <span class="text-slate-400">v32 • HTTPS:</span>
+        <span class="text-slate-400">v33 • HTTPS:</span>
         <span id="dbg-secure" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-200">Checking...</span>
       </div>
       <button id="dbg-hide-btn" class="text-slate-400 hover:text-white text-xs font-semibold px-1">Hide</button>
@@ -151,11 +151,11 @@
   <!-- Hint Banner -->
   <div id="nav-hint" class="fixed left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700" style="bottom: 185px;">
     <div class="glass-dark text-white/95 rounded-full px-3.5 py-1 text-[10px] sm:text-xs font-medium tracking-wide whitespace-nowrap shadow-lg">
-      v32 • Ball: Drag 360° • Tap = Glide/Stop • 2x Tap = Stand
+      v33 • Quick Tap = Go/Stop • Hold = Aim & Stop • 2x Tap = Stand
     </div>
   </div>
 
-  <!-- Existing Virtual D-Pad (kept intact on bottom-left) -->
+  <!-- Existing Virtual D-Pad (bottom-left) -->
   <div id="virtual-dpad" class="fixed left-3 sm:left-5 z-20 flex flex-col items-center gap-1 select-none" style="bottom: 76px;">
     <button id="dpad-up" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▲</button>
     <div class="flex items-center gap-1">
@@ -248,7 +248,7 @@
   </div>
 
   <script>
-    const VERSION = 'v32';
+    const VERSION = 'v33';
     const EYE_HEIGHT = 1.62;
     const MIN_CRAWL_HEIGHT = 0.28;
     const MAX_HEIGHT = 1.88;
@@ -307,20 +307,14 @@
     let targetCamPos = WAYPOINTS[0].pos.clone();
     let activeWaypointIndex = 0;
 
-    // Ball-tap auto-glide / crawl toggle
     let ballGlideActive = false;
-
     let isDragging = false, dragDistance = 0;
     let lastPointerPos = { x: 0, y: 0 };
 
-    // Gyro state
     let gyroEnabled = false;
     let headingBase = null, pitchBase = null, orientEventCount = 0;
-
-    // GPS readout
     let gpsWatchId = null, gpsEnabled = false;
 
-    // Step walk state
     let stepWalkEnabled = false, stepSensitivity = 'high';
     let stepCount = 0, lastStepTime = 0, peakDeltaAcc = 0;
     let gravityVec = { x: 0, y: 0, z: 0 }, stepArmed = true;
@@ -501,10 +495,14 @@
     }
     bindDpadButton('dpad-up', 'forward'); bindDpadButton('dpad-down', 'backward'); bindDpadButton('dpad-left', 'left'); bindDpadButton('dpad-right', 'right');
 
-    // Thumb Ball Joystick: Drag = 360° Yaw/Pitch, Tap = Glide/Stop, Double Tap = Stand Up
+    // v33 Thumb Ball Joystick:
+    // - Quick Tap (<260ms, <8px drag): Toggle Auto-Glide ON / OFF
+    // - Double Tap: Stand up to Eye-Level (1.62m)
+    // - Touch & Hold / Drag: Pauses glide while aiming 360°; releasing keeps it stopped
     const ballPad = document.getElementById('ball-joystick');
     const ballCore = document.getElementById('ball-core');
-    let ballActive = false, ballLast = { x: 0, y: 0 }, ballMoved = 0, lastBallTap = 0;
+    let ballActive = false, ballHolding = false, ballDownTime = 0;
+    let ballLast = { x: 0, y: 0 }, ballMoved = 0, lastBallTap = 0;
 
     function resetBallCore() {
       if (ballCore) ballCore.style.transform = 'translate(0px, 0px)';
@@ -512,6 +510,8 @@
 
     function onBallStart(clientX, clientY) {
       ballActive = true;
+      ballHolding = true;
+      ballDownTime = performance.now();
       ballLast = { x: clientX, y: clientY };
       ballMoved = 0;
     }
@@ -534,10 +534,14 @@
 
     function onBallEnd() {
       if (!ballActive) return;
+      const pressDuration = performance.now() - ballDownTime;
+      const wasQuickTap = ballMoved < 8 && pressDuration < 260;
+
       ballActive = false;
+      ballHolding = false;
       resetBallCore();
 
-      if (ballMoved < 9) {
+      if (wasQuickTap) {
         const now = performance.now();
         if (now - lastBallTap < 320) {
           lastBallTap = 0;
@@ -545,8 +549,14 @@
           return;
         }
         lastBallTap = now;
-        setGlideUI(!ballGlideActive);
-        showToast(ballGlideActive ? `${VERSION} • Gliding to angle (Tap to stop)` : `${VERSION} • Stopped`);
+        const nextGlide = !ballGlideActive;
+        setGlideUI(nextGlide);
+        showToast(nextGlide ? `${VERSION} • Gliding (Tap again to stop)` : `${VERSION} • Stopped`);
+      } else {
+        if (ballGlideActive) {
+          setGlideUI(false);
+          showToast(`${VERSION} • Stopped on release`);
+        }
       }
     }
 
@@ -853,18 +863,16 @@
         targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + dz, -9.2, 11.2);
       }
 
-      // Ball-tap auto-glide along current 3D view vector (including descending/crawling near floor)
-      if (ballGlideActive) {
+      if (ballGlideActive && !ballHolding) {
         forwardVec.set(0, 0, -1).applyEuler(new THREE.Euler(cameraPitch, cameraYaw, 0, 'YXZ')).normalize();
         const glideSpeed = 2.4 * dt;
         targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + forwardVec.x * glideSpeed, -2.15, 2.15);
         targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + forwardVec.z * glideSpeed, -9.2, 11.2);
         targetCamPos.y = THREE.MathUtils.clamp(targetCamPos.y + forwardVec.y * glideSpeed * 0.85, MIN_CRAWL_HEIGHT, MAX_HEIGHT);
 
-        // Stop automatically if hitting floor while still pitched downward
         if (targetCamPos.y <= MIN_CRAWL_HEIGHT + 0.01 && forwardVec.y < -0.15) {
           setGlideUI(false);
-          showToast(`${VERSION} • Floor crawl level (drag ball to level out)`);
+          showToast(`${VERSION} • Floor crawl level`);
         }
       }
 
