@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FreshMart 3D v37 • Auto-Shelf Catalog</title>
+  <title>FreshMart 3D v39 • GitHub Auto-Sync</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -53,141 +53,116 @@
 
   <div id="canvas-container"></div>
 
-  <!-- Top Bar -->
   <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 pointer-events-none">
     <div class="glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-        v37
-      </div>
+      <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">v39</div>
       <div class="leading-tight">
         <div class="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
           <span>FreshMart 3D</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">No AI</span>
-          <span id="compass-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-sky-300">N 0°</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Auto-Sync</span>
         </div>
         <div class="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          Local Auto-Shelf Engine
+          GitHub Assets Engine
         </div>
       </div>
     </div>
 
     <div class="flex items-center gap-2 pointer-events-auto">
       <button id="catalog-btn" class="glass-dark text-amber-300 rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs font-bold hover:bg-slate-900 transition active:scale-95">
-        <span>📦</span>
-        <span>Catalog</span>
+        <span>📦</span><span>Catalog</span>
       </button>
-
       <button id="cart-button" class="glass-dark text-white rounded-2xl px-3 py-2 flex items-center gap-2 text-xs font-semibold hover:bg-slate-900 transition active:scale-95">
-        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-        </svg>
-        <span id="cart-count">0</span>
-        <span class="text-slate-400">|</span>
-        <span id="cart-total-badge" class="text-emerald-300">Rs. 0</span>
+        <span id="cart-count">0</span><span class="text-slate-400">|</span><span id="cart-total-badge" class="text-emerald-300">Rs. 0</span>
       </button>
     </div>
   </header>
 
-  <!-- Controls Strip -->
   <div class="fixed left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 px-3 pointer-events-none w-full max-w-xl" style="top: 66px;">
     <div class="glass-dark pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] font-bold text-white shadow-lg">
       <span class="text-emerald-400">⚡</span>
       <input id="speed-slider" type="range" min="0.3" max="3.0" step="0.1" value="1.0" />
       <span id="speed-val" class="font-mono text-emerald-300 w-8 text-right">1.0x</span>
     </div>
-    <button id="stand-btn" class="glass-dark pointer-events-auto text-amber-300 rounded-full px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-900 transition active:scale-95">
-      Stand Up
-    </button>
-    <button id="audio-toggle" class="glass pointer-events-auto rounded-full px-2.5 py-1.5 flex items-center gap-1 text-[11px] font-semibold text-slate-800 hover:bg-white transition active:scale-95">
-      <span id="audio-icon">🔇</span>
-      <span id="audio-label">Audio</span>
-    </button>
+    <button id="stand-btn" class="glass-dark pointer-events-auto text-amber-300 rounded-full px-2.5 py-1.5 text-[11px] font-semibold">Stand Up</button>
   </div>
 
-  <!-- Virtual D-Pad -->
   <div id="virtual-dpad" class="fixed left-3 sm:left-5 z-20 flex flex-col items-center gap-1 select-none" style="bottom: 76px;">
-    <button id="dpad-up" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▲</button>
+    <button id="dpad-up" class="glass-dark text-white w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold">▲</button>
     <div class="flex items-center gap-1">
-      <button id="dpad-left" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">◀</button>
-      <button id="dpad-down" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▼</button>
-      <button id="dpad-right" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▶</button>
+      <button id="dpad-left" class="glass-dark text-white w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold">◀</button>
+      <button id="dpad-down" class="glass-dark text-white w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold">▼</button>
+      <button id="dpad-right" class="glass-dark text-white w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold">▶</button>
     </div>
   </div>
 
-  <!-- Thumb GO Ball (Hold = Move + Steer, Release = Stop) -->
   <div class="fixed right-3 sm:right-5 z-20 flex flex-col items-center gap-1.5 select-none" style="bottom: 76px;">
-    <div id="glide-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 text-slate-200 border border-white/15">
-      HOLD GO
-    </div>
+    <div id="glide-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 text-slate-200 border border-white/15">HOLD GO</div>
     <div id="ball-joystick" class="ball-pad w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-white/25 relative flex items-center justify-center touch-none">
-      <div id="ball-core" class="ball-core w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/50 flex items-center justify-center text-[10px] font-bold text-white tracking-wider transition-transform duration-75">
-        GO
-      </div>
+      <div id="ball-core" class="ball-core w-11 h-11 rounded-full border border-white/50 flex items-center justify-center text-[10px] font-bold text-white">GO</div>
     </div>
   </div>
 
-  <!-- Bottom Quick-Jump -->
   <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 glass rounded-full p-1 whitespace-nowrap">
-    <button data-wp="0" class="wp-btn px-3 py-2 rounded-full text-xs font-semibold transition bg-emerald-600 text-white shadow-sm">Start</button>
-    <button data-wp="2" class="wp-btn px-3 py-2 rounded-full text-xs font-semibold transition text-slate-700 hover:bg-white/70">Mid Aisle</button>
-    <button data-wp="4" class="wp-btn px-3 py-2 rounded-full text-xs font-semibold transition text-slate-700 hover:bg-white/70">Cashier</button>
+    <button data-wp="0" class="wp-btn px-3 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white">Start</button>
+    <button data-wp="1" class="wp-btn px-3 py-2 rounded-full text-xs font-semibold text-slate-700">Mid Aisle</button>
+    <button data-wp="2" class="wp-btn px-3 py-2 rounded-full text-xs font-semibold text-slate-700">Cashier</button>
   </nav>
 
-  <!-- Product Bottom Sheet -->
   <div id="product-sheet" class="fixed bottom-0 left-0 right-0 z-30 flex justify-center p-3 sm:p-5 transition-all duration-300 ease-out sheet-exit">
     <div class="glass w-full max-w-md rounded-3xl p-5 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span id="ps-category" class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/90 px-2.5 py-0.5 rounded-full mb-1.5">Catalog Item</span>
-          <h2 id="ps-name" class="text-lg font-bold text-slate-900 leading-tight">Product</h2>
-          <p id="ps-weight" class="text-sm text-slate-600 mt-0.5">400g</p>
+          <h2 id="ps-name" class="text-lg font-bold text-slate-900">Product</h2>
+          <p id="ps-weight" class="text-sm text-slate-600">400g</p>
         </div>
-        <button id="ps-close" class="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-300/70 flex items-center justify-center text-slate-700 font-bold transition">&times;</button>
+        <button id="ps-close" class="w-8 h-8 rounded-full bg-slate-200/70 font-bold">&times;</button>
       </div>
       <div class="mt-4 flex items-center justify-between bg-white/60 rounded-2xl px-4 py-3">
-        <div class="text-xs font-medium text-slate-500">Pack Price</div>
-        <div id="ps-price" class="text-lg font-bold text-emerald-700">Rs. 0</div>
+        <span class="text-xs font-medium text-slate-500">Price</span>
+        <span id="ps-price" class="text-lg font-bold text-emerald-700">Rs. 0</span>
       </div>
-      <div class="mt-4 flex items-center gap-2.5">
-        <button id="ps-add-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-sm">
-          <span>Add to Basket</span>
-          <span id="ps-add-price" class="bg-white/20 px-2 py-0.5 rounded-lg text-xs">Rs. 0</span>
-        </button>
-      </div>
+      <button id="ps-add-btn" class="mt-4 w-full bg-emerald-600 text-white font-semibold py-3.5 rounded-2xl text-sm">Add to Basket</button>
     </div>
   </div>
 
-  <!-- Catalog Importer Modal (100% Local / No AI) -->
+  <!-- Catalog + GitHub Sync Modal -->
   <div id="catalog-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 bg-slate-950/60 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Auto-Shelf Catalog (Local)</h3>
-          <p class="text-[11px] text-slate-300">No AI • Saved inside your browser only</p>
+          <h3 class="text-base font-bold">Catalog & GitHub Auto-Upload</h3>
+          <p class="text-[11px] text-slate-300">Compress 512px JPG & push to assets/products/</p>
         </div>
-        <button id="catalog-close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg leading-none">&times;</button>
+        <button id="catalog-close" class="w-8 h-8 rounded-full bg-white/10 text-white text-lg">&times;</button>
       </div>
 
       <div class="p-4 overflow-y-auto flex-1 space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">
-            Paste Product List (Format: <code class="bg-slate-100 px-1 rounded">Name, Weight, Price, Shape, #Color</code>)
-          </label>
-          <p class="text-[11px] text-slate-500 mb-1.5">Shapes: <code>box</code>, <code>pouch</code>, <code>tin</code>, <code>bottle</code>, <code>can</code>, <code>carton</code></p>
-          <textarea id="catalog-text" rows="5" class="w-full rounded-2xl border border-slate-200 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-          <div class="flex gap-2 mt-2">
-            <button id="catalog-apply-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl transition">
-              Rebuild Shelves
-            </button>
-            <button id="catalog-reset-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-              Reset Default
-            </button>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-bold text-slate-800">GitHub Sync Settings (Laptop)</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="gh-owner" class="border rounded-xl px-2.5 py-1.5 text-xs" placeholder="Owner" />
+            <input id="gh-repo" class="border rounded-xl px-2.5 py-1.5 text-xs" placeholder="Repo" />
+            <input id="gh-branch" class="border rounded-xl px-2.5 py-1.5 text-xs" placeholder="Branch (main)" />
+          </div>
+          <input id="gh-token" type="password" class="w-full border rounded-xl px-2.5 py-1.5 text-xs" placeholder="Fine-grained PAT (Contents: Read/Write)" />
+          <div class="flex gap-2">
+            <button id="gh-save-btn" class="flex-1 bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">Save Sync</button>
+            <button id="gh-clear-btn" class="bg-rose-50 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl">Clear Token</button>
           </div>
         </div>
 
         <div>
-          <div class="text-xs font-bold text-slate-700 mb-2">Attach Real Pack Photos (Optional)</div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catalog Lines (Name, Weight, Price, Shape, #Color, ./assets/products/file.jpg)</label>
+          <textarea id="catalog-text" rows="5" class="w-full rounded-2xl border border-slate-200 p-3 text-xs font-mono"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button id="catalog-apply-btn" class="flex-1 bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">Rebuild Shelves</button>
+            <button id="catalog-reset-btn" class="bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl">Reset</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-slate-700 mb-2">Upload Photo (Auto-Compress → GitHub)</div>
           <div id="catalog-photo-list" class="space-y-2"></div>
         </div>
       </div>
@@ -198,58 +173,60 @@
   <div id="checkout-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
     <div class="bg-white rounded-3xl w-full max-w-md max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <div><h3 class="text-base font-bold">Cashier Checkout</h3><p class="text-[11px] text-slate-300">Express Delivery</p></div>
-        <button id="checkout-close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg leading-none">&times;</button>
+        <h3 class="text-base font-bold">Cashier Checkout</h3>
+        <button id="checkout-close" class="w-8 h-8 rounded-full bg-white/10 text-white text-lg">&times;</button>
       </div>
       <div id="checkout-body" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
-      <div id="checkout-footer" class="p-5 bg-slate-50 border-t border-slate-100 space-y-3">
-        <div class="space-y-1.5 text-sm">
-          <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="co-subtotal" class="font-medium text-slate-900">Rs. 0</span></div>
-          <div class="flex justify-between text-slate-600"><span>Delivery</span><span class="font-medium text-slate-900">Rs. 350</span></div>
-          <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200"><span>Total</span><span id="co-total" class="text-emerald-700">Rs. 0</span></div>
-        </div>
-        <button id="confirm-pay-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-2xl shadow-md transition text-sm">Confirm Order & Pay</button>
+      <div id="checkout-footer" class="p-5 bg-slate-50 border-t space-y-3">
+        <div class="flex justify-between text-base font-bold"><span>Total</span><span id="co-total" class="text-emerald-700">Rs. 0</span></div>
+        <button id="confirm-pay-btn" class="w-full bg-emerald-600 text-white font-semibold py-3.5 rounded-2xl text-sm">Confirm Order</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden">
     <div class="glass-dark text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl toast-anim whitespace-nowrap" id="toast-text">Done</div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'freshmart_v37_catalog';
+    const CATALOG_KEY = 'freshmart_v39_catalog';
+    const GH_KEY = 'freshmart_v39_gh';
     const EYE_HEIGHT = 1.62;
-    const MIN_CRAWL_HEIGHT = 0.28;
-    const MAX_HEIGHT = 1.88;
 
     const DEFAULT_PRODUCTS = [
-      { id: 'anchor400', name: 'Anchor Full Cream', weight: '400g', price: 1180, shape: 'pouch', color: '#dc2626', imageData: null },
-      { id: 'ratthi400', name: 'Ratthi Milk Powder', weight: '400g', price: 1090, shape: 'box', color: '#2563eb', imageData: null },
-      { id: 'maliban400', name: 'Maliban Full Cream', weight: '400g', price: 1150, shape: 'pouch', color: '#059669', imageData: null },
-      { id: 'pelwatte400', name: 'Pelwatte Dairy', weight: '400g', price: 1120, shape: 'box', color: '#d97706', imageData: null },
-      { id: 'highland400', name: 'Highland Milk', weight: '400g', price: 1080, shape: 'tin', color: '#0f766e', imageData: null }
+      { id: 'anchor400', name: 'Anchor Full Cream', weight: '400g', price: 1180, shape: 'pouch', color: '#dc2626', imageUrl: './assets/products/anchor_full_cream.jpg' },
+      { id: 'ratthi400', name: 'Ratthi Milk Powder', weight: '400g', price: 1090, shape: 'box', color: '#2563eb', imageUrl: './assets/products/ratthi_milk_powder.jpg' },
+      { id: 'maliban400', name: 'Maliban Full Cream', weight: '400g', price: 1150, shape: 'pouch', color: '#059669', imageUrl: './assets/products/maliban_full_cream.jpg' },
+      { id: 'pelwatte400', name: 'Pelwatte Dairy', weight: '400g', price: 1120, shape: 'box', color: '#d97706', imageUrl: './assets/products/pelwatte_dairy.jpg' }
     ];
+
+    function loadGhConfig() {
+      try { return JSON.parse(localStorage.getItem(GH_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveGhConfig(cfg) {
+      try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch {}
+    }
+    let ghConfig = Object.assign({ owner: 'dabawan-hub', repo: 'dabawan-hub.github.io', branch: 'main', token: '' }, loadGhConfig());
 
     function loadCatalog() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
-        }
+        const raw = localStorage.getItem(CATALOG_KEY);
+        if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) return arr; }
       } catch {}
       return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
     }
-
     function saveCatalog(list) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch { showToast('Storage full (smaller photo helps)'); }
+      try { localStorage.setItem(CATALOG_KEY, JSON.stringify(list)); } catch {}
     }
-
     let PRODUCTS = loadCatalog();
-    let cart = {};
-    let selectedProduct = null, selectedMesh = null, originalEmissive = null;
+    let cart = {}, selectedProduct = null, selectedMesh = null, originalEmissive = null;
+
+    const toastEl = document.getElementById('toast'), toastText = document.getElementById('toast-text');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastText.textContent = msg; toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+    }
 
     let walkSpeedMult = 1.0;
     document.getElementById('speed-slider').addEventListener('input', (e) => {
@@ -257,35 +234,20 @@
       document.getElementById('speed-val').textContent = `${walkSpeedMult.toFixed(1)}x`;
     });
 
-    const toastEl = document.getElementById('toast'), toastText = document.getElementById('toast-text');
-    let toastTimer = null;
-    function showToast(msg) {
-      toastText.textContent = msg;
-      toastEl.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1800);
-    }
-
     const WAYPOINTS = [
-      { name: 'Start', pos: new THREE.Vector3(0, EYE_HEIGHT, 10.5) },
-      { name: 'Front', pos: new THREE.Vector3(0, EYE_HEIGHT, 5.5) },
-      { name: 'Mid Aisle', pos: new THREE.Vector3(0, EYE_HEIGHT, 0.5) },
-      { name: 'End', pos: new THREE.Vector3(0, EYE_HEIGHT, -4.5) },
-      { name: 'Cashier', pos: new THREE.Vector3(0, EYE_HEIGHT, -8.2) }
+      new THREE.Vector3(0, EYE_HEIGHT, 10.5),
+      new THREE.Vector3(0, EYE_HEIGHT, 0.5),
+      new THREE.Vector3(0, EYE_HEIGHT, -8.2)
     ];
-
     let cameraYaw = 0, cameraPitch = -0.02, manualYaw = 0, manualPitch = -0.02;
     let currentCamPos = WAYPOINTS[0].pos.clone(), targetCamPos = WAYPOINTS[0].pos.clone();
-    let ballActive = false, ballLast = { x: 0, y: 0 };
-    let isDragging = false, dragDistance = 0, lastPointerPos = { x: 0, y: 0 };
+    let ballActive = false, ballLast = { x: 0, y: 0 }, isDragging = false, dragDistance = 0, lastPointerPos = { x: 0, y: 0 };
     const moveState = { forward: false, backward: false, left: false, right: false };
 
+    const shelfGroupsRoot = new THREE.Group();
     let productMeshes = [];
-    let shelfGroupsRoot = new THREE.Group();
     const cashierHitMeshes = [];
-    let audioCtx = null, audioPlaying = false, audioInterval = null, masterGain = null;
 
-    // Three.js Scene
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#e2e8f0');
@@ -297,167 +259,151 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     container.innerHTML = ''; container.appendChild(renderer.domElement);
 
     const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
     scene.add(new THREE.HemisphereLight('#ffffff', '#cbd5e1', 0.95));
-    const dirLight = new THREE.DirectionalLight('#ffffff', 0.75);
-    dirLight.position.set(4, 9, 6); dirLight.castShadow = true; scene.add(dirLight);
+    const dirLight = new THREE.DirectionalLight('#ffffff', 0.75); dirLight.position.set(4, 9, 6); scene.add(dirLight);
 
-    // Floor / Ceiling / Walls
-    function createFloorTileTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
-      ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128);
-      ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 20);
-      return tex;
-    }
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 30), new THREE.MeshStandardMaterial({ map: createFloorTileTexture(), roughness: 0.25 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(14, 30), new THREE.MeshStandardMaterial({ color: '#f1f5f9' }));
-    ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 4.6; scene.add(ceiling);
-    const wallMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.85 });
-    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 5), wallMat); backWall.position.set(0, 2.5, -14.5);
-    const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 5), wallMat); frontWall.rotation.y = Math.PI; frontWall.position.set(0, 2.5, 14.5);
-    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(36, 5), wallMat); leftWall.rotation.y = Math.PI / 2; leftWall.position.set(-6.2, 2.5, 0);
-    const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(36, 5), wallMat); rightWall.rotation.y = -Math.PI / 2; rightWall.position.set(6.2, 2.5, 0);
-    scene.add(backWall, frontWall, leftWall, rightWall);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 30), new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.35 }));
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
 
-    // Texture builders
     const textureLoader = new THREE.TextureLoader();
 
     function createLabelTexture(product) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       ctx.fillStyle = product.color || '#059669'; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(10, 68, 236, 120);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText((product.name || 'ITEM').slice(0, 14).toUpperCase(), 128, 114);
-      ctx.fillStyle = '#475569'; ctx.font = 'bold 20px Inter, sans-serif';
-      ctx.fillText(product.weight || '', 128, 148);
-      ctx.fillStyle = '#059669'; ctx.font = 'bold 22px Inter, sans-serif';
-      ctx.fillText(`Rs. ${product.price}`, 128, 178);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(10, 74, 236, 108);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText((product.name || 'ITEM').slice(0, 14).toUpperCase(), 128, 120);
+      ctx.fillStyle = '#059669'; ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText(`${product.weight} • Rs.${product.price}`, 128, 158);
       return new THREE.CanvasTexture(c);
     }
 
-    function createPriceStripTexture(priceText) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 48;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 48);
-      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.textAlign = 'center';
-      for (let x = 64; x < 512; x += 128) ctx.fillText(priceText, x, 32);
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 1);
-      return tex;
-    }
-
-    function createAisleSignTexture(title, sub) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#065f46'; ctx.fillRect(0, 0, 512, 128);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(title, 256, 60);
-      ctx.fillStyle = '#a7f3d0'; ctx.font = '600 22px Inter, sans-serif'; ctx.fillText(sub, 256, 98);
-      return new THREE.CanvasTexture(c);
+    function disposeGroupTree(root) {
+      root.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+        }
+      });
     }
 
     function buildProductMesh(product) {
-      const mat = new THREE.MeshStandardMaterial({
-        map: createLabelTexture(product),
-        roughness: 0.35, metalness: 0.08
-      });
-      if (product.imageData) {
-        textureLoader.load(product.imageData, (tex) => {
-          mat.map = tex;
-          mat.needsUpdate = true;
-        });
+      const fallbackTex = createLabelTexture(product);
+      const mat = new THREE.MeshStandardMaterial({ map: fallbackTex, roughness: 0.35 });
+      if (product.imageUrl) {
+        textureLoader.load(`${product.imageUrl}?t=${Date.now()}`, (tex) => {
+          fallbackTex.dispose(); mat.map = tex; mat.needsUpdate = true;
+        }, undefined, () => {});
       }
-
-      let geo, hOffset = 0.17;
-      switch ((product.shape || 'box').toLowerCase()) {
-        case 'tin': case 'cylinder':
-          geo = new THREE.CylinderGeometry(0.11, 0.11, 0.28, 20); hOffset = 0.165; break;
-        case 'can':
-          geo = new THREE.CylinderGeometry(0.075, 0.075, 0.20, 16); hOffset = 0.125; break;
-        case 'bottle':
-          geo = new THREE.CylinderGeometry(0.068, 0.082, 0.36, 16); hOffset = 0.205; break;
-        case 'pouch':
-          geo = new THREE.BoxGeometry(0.24, 0.34, 0.10); hOffset = 0.195; break;
-        case 'carton':
-          geo = new THREE.BoxGeometry(0.16, 0.32, 0.14); hOffset = 0.185; break;
-        default:
-          geo = new THREE.BoxGeometry(0.22, 0.30, 0.12); hOffset = 0.175;
-      }
+      const isCyl = ['tin', 'cylinder', 'can', 'bottle'].includes((product.shape || '').toLowerCase());
+      const geo = isCyl ? new THREE.CylinderGeometry(0.11, 0.11, 0.28, 16) : new THREE.BoxGeometry(0.24, 0.34, 0.12);
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.castShadow = true; mesh.receiveShadow = true;
-      mesh.userData = { product, hOffset };
+      mesh.userData = { product, isCyl };
       productMeshes.push(mesh);
       return mesh;
     }
 
-    const metalFrameMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.65, roughness: 0.35 });
-    const shelfBoardMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.2, roughness: 0.45 });
-    const backPanelMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.7 });
-
-    function buildShelfUnit(xPos, zCenter, sideSign, headerTitle, headerSub, pool) {
-      const unitWidth = 11.2, unitDepth = 0.72, unitHeight = 2.65;
-      const g = new THREE.Group(); g.position.set(xPos, 0, zCenter);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.08, unitHeight, unitWidth), backPanelMat);
-      back.position.set(sideSign * (unitDepth / 2), unitHeight / 2, 0); g.add(back);
-      for (let z = -unitWidth / 2; z <= unitWidth / 2; z += unitWidth / 3) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, unitHeight, 0.09), metalFrameMat);
-        post.position.set(-sideSign * (unitDepth / 2 - 0.05), unitHeight / 2, z); g.add(post);
-      }
-      [0.22, 0.76, 1.32, 1.88, 2.42].forEach((y, tIdx) => {
+    const shelfBoardMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.5 });
+    function buildShelfUnit(xPos, sideSign, pool) {
+      const unitWidth = 10.4, unitDepth = 0.7;
+      const g = new THREE.Group(); g.position.set(xPos, 0, 1.5);
+      [0.22, 0.78, 1.34, 1.90].forEach((y, tIdx) => {
         const board = new THREE.Mesh(new THREE.BoxGeometry(unitDepth, 0.05, unitWidth), shelfBoardMat);
         board.position.set(0, y, 0); g.add(board);
-        const prod = pool[tIdx % pool.length];
-        if (!prod) return;
-        const strip = new THREE.Mesh(new THREE.PlaneGeometry(unitWidth - 0.2, 0.065), new THREE.MeshBasicMaterial({ map: createPriceStripTexture(`Rs. ${prod.price}`) }));
-        strip.position.set(-sideSign * (unitDepth / 2 + 0.005), y, 0); strip.rotation.y = sideSign > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(strip);
-        if (tIdx < 4) {
-          for (let z = -unitWidth / 2 + 0.7; z <= unitWidth / 2 - 0.7; z += 0.68) {
-            const pMesh = buildProductMesh(prod);
-            pMesh.position.set(-sideSign * 0.08, y + pMesh.userData.hOffset, z);
-            if (!['tin', 'cylinder', 'can', 'bottle'].includes((prod.shape || '').toLowerCase())) {
-              pMesh.rotation.y = sideSign > 0 ? -Math.PI / 2 : Math.PI / 2;
-            }
-            g.add(pMesh);
-          }
+        const prod = pool[tIdx % pool.length]; if (!prod) return;
+        for (let z = -unitWidth / 2 + 0.75; z <= unitWidth / 2 - 0.75; z += 0.78) {
+          const pMesh = buildProductMesh(prod);
+          pMesh.position.set(-sideSign * 0.08, y + 0.19, z);
+          if (!pMesh.userData.isCyl) pMesh.rotation.y = sideSign > 0 ? -Math.PI / 2 : Math.PI / 2;
+          g.add(pMesh);
         }
       });
-      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.56, 2.4), new THREE.MeshStandardMaterial({ map: createAisleSignTexture(headerTitle, headerSub), roughness: 0.4 }));
-      sign.position.set(-sideSign * 0.45, 3.25, 2.0); g.add(sign);
       shelfGroupsRoot.add(g);
     }
 
     function rebuildAllShelves() {
+      disposeGroupTree(shelfGroupsRoot);
       while (shelfGroupsRoot.children.length > 0) shelfGroupsRoot.remove(shelfGroupsRoot.children[0]);
       productMeshes = [];
       const half = Math.ceil(PRODUCTS.length / 2);
-      const leftList = PRODUCTS.slice(0, Math.max(1, half));
-      const rightList = PRODUCTS.slice(half).length ? PRODUCTS.slice(half) : PRODUCTS;
-      buildShelfUnit(-2.85, 1.5, -1, 'AISLE 01', 'Custom Catalog', leftList);
-      buildShelfUnit(2.85, 1.5, 1, 'AISLE 02', 'Milk & Packs', rightList);
+      buildShelfUnit(-2.85, -1, PRODUCTS.slice(0, Math.max(1, half)));
+      buildShelfUnit(2.85, 1, PRODUCTS.slice(half).length ? PRODUCTS.slice(half) : PRODUCTS);
     }
 
-    // Cashier
-    const cashierGroup = new THREE.Group(); cashierGroup.position.set(0, 0, -11.4);
-    const counterBody = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.96, 1.25), new THREE.MeshStandardMaterial({ color: '#1e293b' }));
-    counterBody.position.set(0, 0.48, 0); cashierGroup.add(counterBody); cashierHitMeshes.push(counterBody);
-    const coSign = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.58, 0.12), new THREE.MeshStandardMaterial({ map: createAisleSignTexture('CHECKOUT', 'Tap Counter to Pay') }));
-    coSign.position.set(0, 3.1, 0); cashierGroup.add(coSign); scene.add(cashierGroup);
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.96, 1.25), new THREE.MeshStandardMaterial({ color: '#1e293b' }));
+    counter.position.set(0, 0.48, -11.4); scene.add(counter); cashierHitMeshes.push(counter);
 
-    // Catalog Modal Logic
+    async function uploadBlobToGitHub(repoPath, blob) {
+      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) {
+        throw new Error('GitHub Sync settings incomplete');
+      }
+      const base64 = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result).split(',')[1]);
+        fr.onerror = reject;
+        fr.readAsDataURL(blob);
+      });
+      const branch = ghConfig.branch || 'main';
+      const apiBase = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${repoPath.replace(/^\.?\//, '')}`;
+      const headers = { Authorization: `Bearer ${ghConfig.token}`, Accept: 'application/vnd.github+json' };
+
+      let sha = undefined;
+      const checkRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (checkRes.ok) { const existing = await checkRes.json(); sha = existing.sha; }
+
+      const putRes = await fetch(apiBase, {
+        method: 'PUT',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+        body: JSON.stringify({ message: `chore(assets): update ${repoPath}`, content: base64, branch, sha })
+      });
+      if (!putRes.ok) throw new Error(`GitHub upload failed (${putRes.status})`);
+    }
+
+    function compressAndPush(file, product) {
+      const slug = (product.name || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'item';
+      const repoPath = `assets/products/${slug}.jpg`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 512, scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(async (blob) => {
+            if (!blob) return showToast('Compress failed');
+            try {
+              showToast(`Uploading ${slug}.jpg (${Math.round(blob.size / 1024)}KB)...`);
+              await uploadBlobToGitHub(repoPath, blob);
+              product.imageUrl = `./${repoPath}`;
+              saveCatalog(PRODUCTS);
+              catalogText.value = productsToLines(PRODUCTS);
+              rebuildAllShelves();
+              renderPhotoAttachList();
+              showToast(`Uploaded to GitHub: ${repoPath}`);
+            } catch (err) {
+              showToast(err.message || 'Upload error');
+            }
+          }, 'image/jpeg', 0.72);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     const catalogModal = document.getElementById('catalog-modal');
     const catalogText = document.getElementById('catalog-text');
     const photoListEl = document.getElementById('catalog-photo-list');
 
     function productsToLines(list) {
-      return list.map(p => `${p.name}, ${p.weight}, ${p.price}, ${p.shape || 'box'}, ${p.color || '#059669'}`).join('\n');
+      return list.map(p => `${p.name}, ${p.weight}, ${p.price}, ${p.shape || 'box'}, ${p.color || '#059669'}, ${p.imageUrl || ''}`).join('\n');
     }
 
     function renderPhotoAttachList() {
@@ -465,104 +411,65 @@
       PRODUCTS.forEach((p, idx) => {
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
-        row.innerHTML = `
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-slate-900 truncate">${p.name}</div>
-            <div class="text-[10px] text-slate-500">${p.weight} • Rs. ${p.price} ${p.imageData ? '• ✅ Photo set' : ''}</div>
-          </div>
-          <label class="cursor-pointer bg-slate-900 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg hover:bg-emerald-700 transition">
-            Photo
-            <input type="file" accept="image/*" class="hidden" data-idx="${idx}" />
-          </label>
-        `;
-        row.querySelector('input').addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            PRODUCTS[idx].imageData = reader.result;
-            saveCatalog(PRODUCTS);
-            rebuildAllShelves();
-            renderPhotoAttachList();
-            showToast(`Photo added to ${PRODUCTS[idx].name}`);
-          };
-          reader.readAsDataURL(file);
-        });
+        row.innerHTML = `<div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${p.name}</div><div class="text-[10px] text-slate-500 truncate">${p.imageUrl || 'No path'}</div></div><label class="cursor-pointer bg-slate-900 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg">Photo<input type="file" accept="image/*" class="hidden" /></label>`;
+        row.querySelector('input').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) compressAndPush(f, PRODUCTS[idx]); });
         photoListEl.appendChild(row);
       });
     }
 
     document.getElementById('catalog-btn').addEventListener('click', () => {
+      document.getElementById('gh-owner').value = ghConfig.owner || '';
+      document.getElementById('gh-repo').value = ghConfig.repo || '';
+      document.getElementById('gh-branch').value = ghConfig.branch || 'main';
+      document.getElementById('gh-token').value = ghConfig.token || '';
       catalogText.value = productsToLines(PRODUCTS);
       renderPhotoAttachList();
       catalogModal.classList.remove('hidden'); catalogModal.classList.add('flex');
     });
-    document.getElementById('catalog-close').addEventListener('click', () => {
-      catalogModal.classList.add('hidden'); catalogModal.classList.remove('flex');
+    document.getElementById('catalog-close').addEventListener('click', () => { catalogModal.classList.add('hidden'); catalogModal.classList.remove('flex'); });
+
+    document.getElementById('gh-save-btn').addEventListener('click', () => {
+      ghConfig = {
+        owner: document.getElementById('gh-owner').value.trim(),
+        repo: document.getElementById('gh-repo').value.trim(),
+        branch: document.getElementById('gh-branch').value.trim() || 'main',
+        token: document.getElementById('gh-token').value.trim()
+      };
+      saveGhConfig(ghConfig);
+      showToast('GitHub Sync saved');
+    });
+    document.getElementById('gh-clear-btn').addEventListener('click', () => {
+      ghConfig.token = ''; saveGhConfig(ghConfig); document.getElementById('gh-token').value = '';
+      showToast('Token cleared');
     });
 
     document.getElementById('catalog-apply-btn').addEventListener('click', () => {
       const lines = catalogText.value.split('\n').map(l => l.trim()).filter(Boolean);
-      const next = [];
-      lines.forEach((line, i) => {
+      const next = lines.map((line, i) => {
         const parts = line.split(',').map(s => s.trim());
-        if (!parts[0]) return;
-        const old = PRODUCTS.find(x => x.name.toLowerCase() === parts[0].toLowerCase());
-        next.push({
-          id: old?.id || `item_${i}_${Date.now()}`,
-          name: parts[0],
-          weight: parts[1] || '400g',
-          price: Number(parts[2]) || 0,
-          shape: (parts[3] || 'box').toLowerCase(),
-          color: parts[4] || '#059669',
-          imageData: old?.imageData || null
-        });
+        const old = PRODUCTS.find(x => x.name.toLowerCase() === (parts[0] || '').toLowerCase());
+        return { id: old?.id || `item_${i}`, name: parts[0] || `Item ${i+1}`, weight: parts[1] || '400g', price: Number(parts[2]) || 0, shape: (parts[3] || 'box').toLowerCase(), color: parts[4] || '#059669', imageUrl: parts[5] || '' };
       });
-      if (!next.length) return showToast('Enter at least 1 product line');
-      PRODUCTS = next;
-      saveCatalog(PRODUCTS);
-      rebuildAllShelves();
-      renderPhotoAttachList();
-      showToast(`Shelves rebuilt (${PRODUCTS.length} items)`);
+      if (!next.length) return;
+      PRODUCTS = next; saveCatalog(PRODUCTS); rebuildAllShelves(); renderPhotoAttachList();
+      showToast('Shelves rebuilt');
     });
 
     document.getElementById('catalog-reset-btn').addEventListener('click', () => {
       PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-      saveCatalog(PRODUCTS);
-      catalogText.value = productsToLines(PRODUCTS);
-      rebuildAllShelves();
-      renderPhotoAttachList();
-      showToast('Reset to default Milk Powder list');
+      saveCatalog(PRODUCTS); catalogText.value = productsToLines(PRODUCTS); rebuildAllShelves(); renderPhotoAttachList();
     });
 
-    // GO Ball (Hold = Move + Steer, Release = Stop)
+    // Controls + Cart + Render loop
     const ballPad = document.getElementById('ball-joystick'), ballCore = document.getElementById('ball-core'), glideBadge = document.getElementById('glide-badge');
-    function setBallUI(moving) {
-      glideBadge.textContent = moving ? 'MOVING' : 'HOLD GO';
-      glideBadge.className = moving
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white border border-emerald-300/40 animate-pulse'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 text-slate-200 border border-white/15';
-      ballCore.textContent = moving ? 'GO •' : 'GO';
-    }
-    function onBallStart(x, y) { ballActive = true; ballLast = { x, y }; setBallUI(true); }
-    function onBallMove(x, y) {
-      if (!ballActive) return;
-      const dx = x - ballLast.x, dy = y - ballLast.y;
-      manualYaw -= dx * 0.0085;
-      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0068, -0.82, 0.72);
-      ballLast = { x, y };
-      ballCore.style.transform = `translate(${THREE.MathUtils.clamp(dx * 1.6, -22, 22)}px, ${THREE.MathUtils.clamp(dy * 1.6, -22, 22)}px)`;
-    }
-    function onBallEnd() { ballActive = false; ballCore.style.transform = 'translate(0px,0px)'; setBallUI(false); }
-    ballPad.addEventListener('mousedown', e => { e.stopPropagation(); onBallStart(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', e => { if (ballActive) onBallMove(e.clientX, e.clientY); });
-    window.addEventListener('mouseup', () => { if (ballActive) onBallEnd(); });
-    ballPad.addEventListener('touchstart', e => { e.stopPropagation(); if (e.touches.length === 1) onBallStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-    window.addEventListener('touchmove', e => { if (ballActive && e.touches.length === 1) onBallMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    window.addEventListener('touchend', () => { if (ballActive) onBallEnd(); });
-    window.addEventListener('touchcancel', () => { if (ballActive) onBallEnd(); });
+    function setBallUI(m) { glideBadge.textContent = m ? 'MOVING' : 'HOLD GO'; ballCore.textContent = m ? 'GO •' : 'GO'; }
+    ballPad.addEventListener('mousedown', e => { e.stopPropagation(); ballActive = true; ballLast = { x: e.clientX, y: e.clientY }; setBallUI(true); });
+    window.addEventListener('mousemove', e => { if (!ballActive) return; const dx = e.clientX - ballLast.x, dy = e.clientY - ballLast.y; manualYaw -= dx * 0.0085; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0068, -0.82, 0.72); ballLast = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('mouseup', () => { ballActive = false; setBallUI(false); });
+    ballPad.addEventListener('touchstart', e => { e.stopPropagation(); if (e.touches.length === 1) { ballActive = true; ballLast = { x: e.touches[0].clientX, y: e.touches[0].clientY }; setBallUI(true); } }, { passive: false });
+    window.addEventListener('touchmove', e => { if (!ballActive || e.touches.length !== 1) return; const dx = e.touches[0].clientX - ballLast.x, dy = e.touches[0].clientY - ballLast.y; manualYaw -= dx * 0.0085; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0068, -0.82, 0.72); ballLast = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+    window.addEventListener('touchend', () => { ballActive = false; setBallUI(false); });
 
-    // D-pad
     function bindDpad(id, dir) {
       const btn = document.getElementById(id);
       const s = e => { e.preventDefault(); moveState[dir] = true; };
@@ -573,120 +480,43 @@
     bindDpad('dpad-up', 'forward'); bindDpad('dpad-down', 'backward'); bindDpad('dpad-left', 'left'); bindDpad('dpad-right', 'right');
     document.getElementById('stand-btn').addEventListener('click', () => { targetCamPos.y = EYE_HEIGHT; manualPitch = 0; });
 
-    // Cart / Product Sheet
     function updateCartUI() {
       let c = 0, total = 0;
-      Object.entries(cart).forEach(([id, qty]) => { const p = PRODUCTS.find(x => x.id === id); if (p) { c += qty; total += p.price * qty; } });
+      Object.entries(cart).forEach(([id, q]) => { const p = PRODUCTS.find(x => x.id === id); if (p) { c += q; total += p.price * q; } });
       document.getElementById('cart-count').textContent = c;
       document.getElementById('cart-total-badge').textContent = `Rs. ${total.toLocaleString()}`;
     }
-    function openProductSheet(p, mesh) {
-      if (selectedMesh && originalEmissive) selectedMesh.material.emissive.copy(originalEmissive);
-      selectedProduct = p; selectedMesh = mesh; originalEmissive = mesh.material.emissive.clone();
-      mesh.material.emissive.set('#10b981'); mesh.material.emissiveIntensity = 0.28;
-      document.getElementById('ps-name').textContent = p.name;
-      document.getElementById('ps-weight').textContent = p.weight;
-      document.getElementById('ps-price').textContent = `Rs. ${p.price.toLocaleString()}`;
-      document.getElementById('ps-add-price').textContent = `Rs. ${p.price.toLocaleString()}`;
-      const sh = document.getElementById('product-sheet'); sh.classList.remove('sheet-exit'); sh.classList.add('sheet-enter');
-    }
-    function closeProductSheet() {
-      const sh = document.getElementById('product-sheet'); sh.classList.remove('sheet-enter'); sh.classList.add('sheet-exit');
-      if (selectedMesh && originalEmissive) selectedMesh.material.emissive.copy(originalEmissive);
-      selectedMesh = null;
-    }
-    document.getElementById('ps-close').addEventListener('click', closeProductSheet);
+    document.getElementById('ps-close').addEventListener('click', () => { const sh = document.getElementById('product-sheet'); sh.classList.remove('sheet-enter'); sh.classList.add('sheet-exit'); });
     document.getElementById('ps-add-btn').addEventListener('click', () => {
-      if (!selectedProduct) return;
-      cart[selectedProduct.id] = (cart[selectedProduct.id] || 0) + 1;
-      updateCartUI(); showToast(`Added ${selectedProduct.name}`); closeProductSheet();
+      if (!selectedProduct) return; cart[selectedProduct.id] = (cart[selectedProduct.id] || 0) + 1; updateCartUI(); showToast(`Added ${selectedProduct.name}`);
+      const sh = document.getElementById('product-sheet'); sh.classList.remove('sheet-enter'); sh.classList.add('sheet-exit');
     });
-
-    function openCheckoutModal() {
-      const modal = document.getElementById('checkout-modal'), body = document.getElementById('checkout-body'), footer = document.getElementById('checkout-footer');
-      body.innerHTML = '';
-      const entries = Object.entries(cart).filter(([, q]) => q > 0);
-      if (!entries.length) { body.innerHTML = '<div class="text-center py-8 text-sm font-semibold text-slate-600">Basket is empty</div>'; footer.classList.add('hidden'); }
-      else {
-        footer.classList.remove('hidden'); let sub = 0;
-        entries.forEach(([id, qty]) => {
-          const p = PRODUCTS.find(x => x.id === id); if (!p) return; sub += p.price * qty;
-          const row = document.createElement('div'); row.className = 'flex items-center justify-between bg-slate-50 rounded-2xl p-3 border';
-          row.innerHTML = `<div><div class="text-sm font-semibold">${p.name}</div><div class="text-xs text-slate-500">${p.weight} • Rs. ${p.price}</div></div><div class="text-sm font-bold">x${qty}</div>`;
-          body.appendChild(row);
-        });
-        document.getElementById('co-subtotal').textContent = `Rs. ${sub.toLocaleString()}`;
-        document.getElementById('co-total').textContent = `Rs. ${(sub + 350).toLocaleString()}`;
-      }
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-    }
-    document.getElementById('cart-button').addEventListener('click', openCheckoutModal);
-    document.getElementById('checkout-close').addEventListener('click', () => { document.getElementById('checkout-modal').classList.add('hidden'); document.getElementById('checkout-modal').classList.remove('flex'); });
-    document.getElementById('confirm-pay-btn').addEventListener('click', () => {
-      const pin = Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('checkout-body').innerHTML = `<div class="text-center py-6 space-y-2"><div class="text-3xl">✅</div><div class="font-bold">Confirmed</div><div class="font-mono text-2xl font-bold bg-slate-900 text-emerald-400 inline-block px-5 py-2 rounded-xl">${pin}</div></div>`;
-      document.getElementById('checkout-footer').classList.add('hidden'); cart = {}; updateCartUI();
+    document.getElementById('cart-button').addEventListener('click', () => {
+      const body = document.getElementById('checkout-body'); body.innerHTML = ''; let sub = 0;
+      Object.entries(cart).forEach(([id, q]) => { const p = PRODUCTS.find(x => x.id === id); if (p) { sub += p.price * q; body.innerHTML += `<div class="flex justify-between text-sm"><span>${p.name} x${q}</span><span>Rs. ${(p.price*q).toLocaleString()}</span></div>`; } });
+      document.getElementById('co-total').textContent = `Rs. ${(sub + 350).toLocaleString()}`;
+      const m = document.getElementById('checkout-modal'); m.classList.remove('hidden'); m.classList.add('flex');
     });
+    document.getElementById('checkout-close').addEventListener('click', () => { const m = document.getElementById('checkout-modal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('confirm-pay-btn').addEventListener('click', () => { cart = {}; updateCartUI(); showToast('Order confirmed'); });
+    document.querySelectorAll('.wp-btn').forEach(btn => btn.addEventListener('click', () => { const wp = WAYPOINTS[Number(btn.dataset.wp)]; if (wp) targetCamPos.copy(wp); }));
 
-    document.querySelectorAll('.wp-btn').forEach(btn => btn.addEventListener('click', () => {
-      const wp = WAYPOINTS[Number(btn.dataset.wp)];
-      if (wp) targetCamPos.set(wp.pos.x, targetCamPos.y, wp.pos.z);
-    }));
-
-    // Screen drag to look / tap to select
     const dom = renderer.domElement;
     dom.addEventListener('mousedown', e => { isDragging = true; dragDistance = 0; lastPointerPos = { x: e.clientX, y: e.clientY }; });
-    window.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastPointerPos.x, dy = e.clientY - lastPointerPos.y;
-      dragDistance += Math.hypot(dx, dy);
-      manualYaw -= dx * 0.005; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.82, 0.72);
-      lastPointerPos = { x: e.clientX, y: e.clientY };
-    });
+    window.addEventListener('mousemove', e => { if (!isDragging) return; const dx = e.clientX - lastPointerPos.x, dy = e.clientY - lastPointerPos.y; dragDistance += Math.hypot(dx, dy); manualYaw -= dx * 0.005; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.82, 0.72); lastPointerPos = { x: e.clientX, y: e.clientY }; });
     window.addEventListener('mouseup', e => {
       if (!isDragging) return; isDragging = false;
       if (dragDistance < 8) {
-        const rect = dom.getBoundingClientRect();
-        pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        const r = dom.getBoundingClientRect(); pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
         raycaster.setFromCamera(pointerNDC, camera);
         const hits = raycaster.intersectObjects(productMeshes);
-        if (hits.length) return openProductSheet(hits[0].object.userData.product, hits[0].object);
-        if (raycaster.intersectObjects(cashierHitMeshes).length) openCheckoutModal();
+        if (hits.length) {
+          const p = hits[0].object.userData.product; selectedProduct = p;
+          document.getElementById('ps-name').textContent = p.name; document.getElementById('ps-weight').textContent = p.weight; document.getElementById('ps-price').textContent = `Rs. ${p.price.toLocaleString()}`;
+          const sh = document.getElementById('product-sheet'); sh.classList.remove('sheet-exit'); sh.classList.add('sheet-enter');
+        }
       }
     });
-    dom.addEventListener('touchstart', e => { if (e.touches.length === 1) { isDragging = true; dragDistance = 0; lastPointerPos = { x: e.touches[0].clientX, y: e.touches[0].clientY }; } }, { passive: true });
-    dom.addEventListener('touchmove', e => {
-      if (!isDragging || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - lastPointerPos.x, dy = e.touches[0].clientY - lastPointerPos.y;
-      dragDistance += Math.hypot(dx, dy);
-      manualYaw -= dx * 0.005; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.82, 0.72);
-      lastPointerPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }, { passive: true });
-    dom.addEventListener('touchend', e => {
-      if (!isDragging) return; isDragging = false;
-      if (dragDistance < 8 && e.changedTouches.length === 1) {
-        const t = e.changedTouches[0], rect = dom.getBoundingClientRect();
-        pointerNDC.x = ((t.clientX - rect.left) / rect.width) * 2 - 1;
-        pointerNDC.y = -((t.clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointerNDC, camera);
-        const hits = raycaster.intersectObjects(productMeshes);
-        if (hits.length) return openProductSheet(hits[0].object.userData.product, hits[0].object);
-        if (raycaster.intersectObjects(cashierHitMeshes).length) openCheckoutModal();
-      }
-    });
-
-    document.getElementById('audio-toggle').addEventListener('click', () => {
-      const icon = document.getElementById('audio-icon');
-      if (!audioPlaying) {
-        try {
-          if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); masterGain = audioCtx.createGain(); masterGain.gain.value = 0.06; masterGain.connect(audioCtx.destination); }
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          audioPlaying = true; icon.textContent = '🔊'; showToast('Audio ON');
-        } catch {}
-      } else { audioPlaying = false; icon.textContent = '🔇'; }
-    });
-
     window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
     const clock = new THREE.Clock(), forwardVec = new THREE.Vector3();
@@ -696,28 +526,23 @@
       if (moveState.forward || moveState.backward || moveState.left || moveState.right) {
         const speed = 3.6 * mult * dt, fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw), rx = Math.cos(cameraYaw), rz = -Math.sin(cameraYaw);
         let dx = 0, dz = 0;
-        if (moveState.forward) { dx += fx * speed; dz += fz * speed; }
-        if (moveState.backward) { dx -= fx * speed; dz -= fz * speed; }
-        if (moveState.right) { dx += rx * speed; dz += rz * speed; }
-        if (moveState.left) { dx -= rx * speed; dz -= rz * speed; }
-        targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + dx, -2.15, 2.15);
-        targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + dz, -9.2, 11.2);
+        if (moveState.forward) { dx += fx * speed; dz += fz * speed; } if (moveState.backward) { dx -= fx * speed; dz -= fz * speed; }
+        if (moveState.right) { dx += rx * speed; dz += rz * speed; } if (moveState.left) { dx -= rx * speed; dz -= rz * speed; }
+        targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + dx, -2.15, 2.15); targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + dz, -9.2, 11.2);
       }
       if (ballActive) {
         forwardVec.set(0, 0, -1).applyEuler(new THREE.Euler(cameraPitch, cameraYaw, 0, 'YXZ')).normalize();
         const gs = 2.6 * mult * dt;
         targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + forwardVec.x * gs, -2.15, 2.15);
         targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + forwardVec.z * gs, -9.2, 11.2);
-        targetCamPos.y = THREE.MathUtils.clamp(targetCamPos.y + forwardVec.y * gs * 0.85, MIN_CRAWL_HEIGHT, MAX_HEIGHT);
+        targetCamPos.y = THREE.MathUtils.clamp(targetCamPos.y + forwardVec.y * gs * 0.85, 0.28, 1.88);
       }
       currentCamPos.lerp(targetCamPos, 1 - Math.exp(-8.5 * dt));
       cameraYaw += (manualYaw - cameraYaw) * (1 - Math.exp(-12 * dt));
       cameraPitch += (manualPitch - cameraPitch) * (1 - Math.exp(-12 * dt));
-      camera.position.copy(currentCamPos);
-      camera.rotation.order = 'YXZ'; camera.rotation.y = cameraYaw; camera.rotation.x = cameraPitch;
+      camera.position.copy(currentCamPos); camera.rotation.order = 'YXZ'; camera.rotation.y = cameraYaw; camera.rotation.x = cameraPitch;
       renderer.render(scene, camera);
     }
-
     window.onload = () => { updateCartUI(); rebuildAllShelves(); animate(); };
   </script>
 </body>
