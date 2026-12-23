@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FreshMart 3D v35 • Virtual Supermarket</title>
+  <title>FreshMart 3D v36 • Virtual Supermarket</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -38,6 +38,37 @@
       background: radial-gradient(circle at 30% 26%, #a7f3d0 0%, #10b981 36%, #065f46 82%, #022c22 100%);
       box-shadow: 0 8px 18px rgba(16,185,129,0.35), inset 0 -4px 8px rgba(0,0,0,0.35);
     }
+    /* Custom volume-style speed slider */
+    #speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 92px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+    #speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+    #speed-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="text-slate-900">
@@ -48,12 +79,12 @@
   <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 pointer-events-none">
     <div class="glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-        v35
+        v36
       </div>
       <div class="leading-tight">
         <div class="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
           <span>FreshMart 3D</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v35</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v36</span>
           <span id="compass-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-sky-300">N 0°</span>
         </div>
         <div class="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
@@ -80,11 +111,14 @@
     </div>
   </header>
 
-  <!-- Sensor & Speed Controls Strip -->
-  <div class="fixed left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 px-3 pointer-events-none w-full max-w-lg" style="top: 68px;">
-    <button id="speed-btn" class="glass-dark pointer-events-auto text-emerald-300 rounded-full px-3 py-1.5 text-[11px] font-bold hover:bg-slate-900 transition active:scale-95">
-      ⚡ Speed: 1x
-    </button>
+  <!-- Sensor & Real-Time Speed Controls Strip -->
+  <div class="fixed left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 px-3 pointer-events-none w-full max-w-xl" style="top: 68px;">
+    <!-- Volume-style real-time speed slider -->
+    <div class="glass-dark pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] font-bold text-white shadow-lg">
+      <span class="text-emerald-400">⚡</span>
+      <input id="speed-slider" type="range" min="0.3" max="3.0" step="0.1" value="1.0" aria-label="Walk speed" />
+      <span id="speed-val" class="font-mono text-emerald-300 w-8 text-right">1.0x</span>
+    </div>
 
     <button id="gyro-toggle" class="glass pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 hover:bg-white transition active:scale-95">
       <span id="gyro-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -134,10 +168,10 @@
   </div>
 
   <!-- Collapsible Sensor Debug Bar -->
-  <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 114px;">
+  <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 118px;">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 font-semibold">
-        <span class="text-slate-400">v35 • HTTPS:</span>
+        <span class="text-slate-400">v36 • HTTPS:</span>
         <span id="dbg-secure" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-200">Checking...</span>
       </div>
       <button id="dbg-hide-btn" class="text-slate-400 hover:text-white text-xs font-semibold px-1">Hide</button>
@@ -155,7 +189,7 @@
   <!-- Hint Banner -->
   <div id="nav-hint" class="fixed left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700" style="bottom: 185px;">
     <div class="glass-dark text-white/95 rounded-full px-3.5 py-1 text-[10px] sm:text-xs font-medium tracking-wide whitespace-nowrap shadow-lg">
-      v35 • Tap = Start/Stop • Drag while moving = Aim & Move • Release = Stop
+      v36 • Hold GO to Move & Steer • Release to Stop • Drag Screen to Look
     </div>
   </div>
 
@@ -169,10 +203,10 @@
     </div>
   </div>
 
-  <!-- Thumb Ball Joystick (bottom-right) -->
+  <!-- Thumb GO Ball (Hold to Move + Drag to Steer + Release to Stop) -->
   <div class="fixed right-3 sm:right-5 z-20 flex flex-col items-center gap-1.5 select-none" style="bottom: 76px;">
     <div id="glide-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 text-slate-200 border border-white/15">
-      IDLE
+      HOLD GO
     </div>
     <div id="ball-joystick" class="ball-pad w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-white/25 relative flex items-center justify-center touch-none">
       <div id="ball-core" class="ball-core w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/50 flex items-center justify-center text-[10px] font-bold text-white tracking-wider transition-transform duration-75">
@@ -252,18 +286,19 @@
   </div>
 
   <script>
-    const VERSION = 'v35';
+    const VERSION = 'v36';
     const EYE_HEIGHT = 1.62;
     const MIN_CRAWL_HEIGHT = 0.28;
     const MAX_HEIGHT = 1.88;
 
-    const SPEED_PRESETS = [
-      { label: '0.7x', mult: 0.7 },
-      { label: '1x',   mult: 1.0 },
-      { label: '1.5x', mult: 1.5 },
-      { label: '2x',   mult: 2.0 }
-    ];
-    let speedIdx = 1; // 1x default
+    let walkSpeedMult = 1.0;
+
+    const speedSlider = document.getElementById('speed-slider');
+    const speedValEl = document.getElementById('speed-val');
+    speedSlider.addEventListener('input', (e) => {
+      walkSpeedMult = parseFloat(e.target.value) || 1.0;
+      speedValEl.textContent = `${walkSpeedMult.toFixed(1)}x`;
+    });
 
     const toastEl = document.getElementById('toast');
     const toastText = document.getElementById('toast-text');
@@ -274,7 +309,7 @@
       toastText.textContent = msg;
       toastEl.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2000);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1800);
     }
 
     function showDebugError(msg) {
@@ -319,10 +354,9 @@
     let targetCamPos = WAYPOINTS[0].pos.clone();
     let activeWaypointIndex = 0;
 
-    // v35 Ball state
-    let ballGlideActive = false;   // toggled by tap-and-release
-    let ballDragSteering = false;  // true while dragging an already-gliding ball; stops on release
-    let ballWasMovingOnDown = false;
+    // v36 Hold-to-Move GO Ball state
+    let ballActive = false;
+    let ballLast = { x: 0, y: 0 };
 
     let isDragging = false, dragDistance = 0;
     let lastPointerPos = { x: 0, y: 0 };
@@ -357,34 +391,26 @@
       return THREE.MathUtils.degToRad(-diff);
     }
 
-    function setGlideUI(active) {
-      ballGlideActive = active;
+    function setBallUI(moving) {
       const badge = document.getElementById('glide-badge');
       const core = document.getElementById('ball-core');
       if (badge) {
-        badge.textContent = active ? (ballDragSteering ? 'STEER' : 'GLIDING') : 'IDLE';
-        badge.className = active
+        badge.textContent = moving ? 'MOVING' : 'HOLD GO';
+        badge.className = moving
           ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white border border-emerald-300/40 animate-pulse'
           : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 text-slate-200 border border-white/15';
       }
-      if (core) core.textContent = active ? 'STOP' : 'GO';
+      if (core) core.textContent = moving ? 'GO •' : 'GO';
     }
 
     function standUpToEyeLevel() {
-      ballDragSteering = false;
-      setGlideUI(false);
+      ballActive = false;
+      setBallUI(false);
       targetCamPos.y = EYE_HEIGHT;
       manualPitch = 0;
       gyroPitchTarget = 0;
       showToast(`${VERSION} • Eye-level (${EYE_HEIGHT}m)`);
     }
-
-    document.getElementById('speed-btn').addEventListener('click', () => {
-      speedIdx = (speedIdx + 1) % SPEED_PRESETS.length;
-      const preset = SPEED_PRESETS[speedIdx];
-      document.getElementById('speed-btn').textContent = `⚡ Speed: ${preset.label}`;
-      showToast(`${VERSION} • Walk speed ${preset.label}`);
-    });
 
     function initDebugBar() {
       const secureBadge = document.getElementById('dbg-secure');
@@ -512,21 +538,20 @@
     function bindDpadButton(id, dir) {
       const btn = document.getElementById(id);
       if (!btn) return;
-      const start = (e) => { e.preventDefault(); ballDragSteering = false; setGlideUI(false); moveState[dir] = true; };
+      const start = (e) => { e.preventDefault(); moveState[dir] = true; };
       const end = (e) => { e.preventDefault(); moveState[dir] = false; };
       btn.addEventListener('mousedown', start); btn.addEventListener('mouseup', end); btn.addEventListener('mouseleave', end);
       btn.addEventListener('touchstart', start, { passive: false }); btn.addEventListener('touchend', end, { passive: false }); btn.addEventListener('touchcancel', end, { passive: false });
     }
     bindDpadButton('dpad-up', 'forward'); bindDpadButton('dpad-down', 'backward'); bindDpadButton('dpad-left', 'left'); bindDpadButton('dpad-right', 'right');
 
-    // v35 Thumb Ball Joystick:
-    // 1. Tap & release while IDLE -> Start gliding
-    // 2. Tap & release while GLIDING (no drag) -> Stop gliding
-    // 3. Touch & drag while GLIDING -> Aim & move toward new angle; release -> STOP
+    // v36 Hold-to-Move GO Ball:
+    // - Hold down GO ball -> moves forward along current direction
+    // - Drag while holding -> rotates/steers direction AND moves that way
+    // - Release -> stops immediately
+    // - Drag anywhere else on screen -> adjusts camera angle freely while stopped
     const ballPad = document.getElementById('ball-joystick');
     const ballCore = document.getElementById('ball-core');
-    let ballActive = false, ballDownTime = 0;
-    let ballLast = { x: 0, y: 0 }, ballMoved = 0, lastBallTap = 0;
 
     function resetBallCore() {
       if (ballCore) ballCore.style.transform = 'translate(0px, 0px)';
@@ -534,65 +559,30 @@
 
     function onBallStart(clientX, clientY) {
       ballActive = true;
-      ballWasMovingOnDown = ballGlideActive;
-      ballDragSteering = false;
-      ballDownTime = performance.now();
       ballLast = { x: clientX, y: clientY };
-      ballMoved = 0;
+      setBallUI(true);
     }
 
     function onBallMove(clientX, clientY) {
       if (!ballActive) return;
       const dx = clientX - ballLast.x;
       const dy = clientY - ballLast.y;
-      ballMoved += Math.hypot(dx, dy);
       manualYaw -= dx * 0.0085;
       manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0068, -0.82, 0.72);
       ballLast = { x: clientX, y: clientY };
 
-      if (ballWasMovingOnDown && ballMoved >= 10) {
-        ballDragSteering = true;
-        setGlideUI(true);
-      }
-
       if (ballCore) {
-        const clampedX = THREE.MathUtils.clamp(dx * 1.4, -22, 22);
-        const clampedY = THREE.MathUtils.clamp(dy * 1.4, -22, 22);
+        const clampedX = THREE.MathUtils.clamp(dx * 1.6, -22, 22);
+        const clampedY = THREE.MathUtils.clamp(dy * 1.6, -22, 22);
         ballCore.style.transform = `translate(${clampedX}px, ${clampedY}px)`;
       }
     }
 
     function onBallEnd() {
       if (!ballActive) return;
-      const pressDuration = performance.now() - ballDownTime;
-      const wasTap = ballMoved < 10 && pressDuration < 420;
-      const wasSteering = ballDragSteering;
-
       ballActive = false;
-      ballDragSteering = false;
       resetBallCore();
-
-      if (wasSteering) {
-        // Releasing after steering a moving glide stops movement
-        setGlideUI(false);
-        showToast(`${VERSION} • Stopped on release`);
-        return;
-      }
-
-      if (wasTap) {
-        const now = performance.now();
-        if (now - lastBallTap < 320 && !ballWasMovingOnDown) {
-          lastBallTap = 0;
-          standUpToEyeLevel();
-          return;
-        }
-        lastBallTap = now;
-        const nextGlide = !ballWasMovingOnDown;
-        setGlideUI(nextGlide);
-        showToast(nextGlide ? `${VERSION} • Moving (Tap to stop / Drag to steer)` : `${VERSION} • Stopped`);
-      } else {
-        setGlideUI(ballGlideActive);
-      }
+      setBallUI(false);
     }
 
     ballPad.addEventListener('mousedown', e => { e.stopPropagation(); onBallStart(e.clientX, e.clientY); });
@@ -779,8 +769,8 @@
 
     function moveToWaypoint(index) {
       const wp = WAYPOINTS[index]; if (!wp) return;
-      ballDragSteering = false;
-      setGlideUI(false);
+      ballActive = false;
+      setBallUI(false);
       activeWaypointIndex = index; targetCamPos.set(wp.pos.x, targetCamPos.y, wp.pos.z);
       document.querySelectorAll('.wp-btn').forEach(btn => {
         const active = Number(btn.dataset.wp) === index;
@@ -888,7 +878,7 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05), elapsed = clock.getElapsedTime();
-      const mult = SPEED_PRESETS[speedIdx].mult;
+      const mult = walkSpeedMult;
 
       if (moveState.forward || moveState.backward || moveState.left || moveState.right) {
         const speed = 3.6 * mult * dt, fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw), rx = Math.cos(cameraYaw), rz = -Math.sin(cameraYaw);
@@ -901,18 +891,12 @@
         targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + dz, -9.2, 11.2);
       }
 
-      if (ballGlideActive) {
+      if (ballActive) {
         forwardVec.set(0, 0, -1).applyEuler(new THREE.Euler(cameraPitch, cameraYaw, 0, 'YXZ')).normalize();
-        const glideSpeed = 2.5 * mult * dt;
+        const glideSpeed = 2.6 * mult * dt;
         targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + forwardVec.x * glideSpeed, -2.15, 2.15);
         targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + forwardVec.z * glideSpeed, -9.2, 11.2);
         targetCamPos.y = THREE.MathUtils.clamp(targetCamPos.y + forwardVec.y * glideSpeed * 0.85, MIN_CRAWL_HEIGHT, MAX_HEIGHT);
-
-        if (targetCamPos.y <= MIN_CRAWL_HEIGHT + 0.01 && forwardVec.y < -0.15) {
-          ballDragSteering = false;
-          setGlideUI(false);
-          showToast(`${VERSION} • Floor crawl level`);
-        }
       }
 
       const desiredYaw = manualYaw + (gyroEnabled ? gyroYawTarget : 0);
