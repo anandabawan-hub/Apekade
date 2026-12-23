@@ -206,7 +206,8 @@
     function saveGhConfig(cfg) {
       try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch {}
     }
-    let ghConfig = Object.assign({ owner: 'dabawan-hub', repo: 'dabawan-hub.github.io', branch: 'main', token: '' }, loadGhConfig());
+    const inferredOwner = (location.hostname || '').split('.')[0] || 'anandabawan-hub';
+    let ghConfig = Object.assign({ owner: inferredOwner, repo: `${inferredOwner}.github.io`, branch: 'main', token: '' }, loadGhConfig());
 
     function loadCatalog() {
       try {
@@ -219,7 +220,7 @@
       try { localStorage.setItem(CATALOG_KEY, JSON.stringify(list)); } catch {}
     }
     let PRODUCTS = loadCatalog();
-    let cart = {}, selectedProduct = null, selectedMesh = null, originalEmissive = null;
+    let cart = {}, selectedProduct = null;
 
     const toastEl = document.getElementById('toast'), toastText = document.getElementById('toast-text');
     let toastTimer = null;
@@ -240,7 +241,7 @@
       new THREE.Vector3(0, EYE_HEIGHT, -8.2)
     ];
     let cameraYaw = 0, cameraPitch = -0.02, manualYaw = 0, manualPitch = -0.02;
-    let currentCamPos = WAYPOINTS[0].pos.clone(), targetCamPos = WAYPOINTS[0].pos.clone();
+    let currentCamPos = WAYPOINTS[0].clone(), targetCamPos = WAYPOINTS[0].clone();
     let ballActive = false, ballLast = { x: 0, y: 0 }, isDragging = false, dragDistance = 0, lastPointerPos = { x: 0, y: 0 };
     const moveState = { forward: false, backward: false, left: false, right: false };
 
@@ -255,7 +256,7 @@
     scene.add(shelfGroupsRoot);
 
     const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.08, 60);
-    camera.position.copy(WAYPOINTS[0].pos);
+    camera.position.copy(WAYPOINTS[0]);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -460,7 +461,6 @@
       saveCatalog(PRODUCTS); catalogText.value = productsToLines(PRODUCTS); rebuildAllShelves(); renderPhotoAttachList();
     });
 
-    // Controls + Cart + Render loop
     const ballPad = document.getElementById('ball-joystick'), ballCore = document.getElementById('ball-core'), glideBadge = document.getElementById('glide-badge');
     function setBallUI(m) { glideBadge.textContent = m ? 'MOVING' : 'HOLD GO'; ballCore.textContent = m ? 'GO •' : 'GO'; }
     ballPad.addEventListener('mousedown', e => { e.stopPropagation(); ballActive = true; ballLast = { x: e.clientX, y: e.clientY }; setBallUI(true); });
