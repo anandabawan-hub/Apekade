@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FreshMart 3D v29 • Virtual Supermarket</title>
+  <title>FreshMart 3D v30 • Virtual Supermarket</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -40,12 +40,12 @@
   <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 pointer-events-none">
     <div class="glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-        v29
+        v30
       </div>
       <div class="leading-tight">
         <div class="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
           <span>FreshMart 3D</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v29</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v30</span>
           <span id="compass-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-sky-300">N 0°</span>
         </div>
         <div class="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
@@ -115,7 +115,7 @@
   <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 114px;">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 font-semibold">
-        <span class="text-slate-400">v29 • HTTPS:</span>
+        <span class="text-slate-400">v30 • HTTPS:</span>
         <span id="dbg-secure" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-200">Checking...</span>
       </div>
       <button id="dbg-hide-btn" class="text-slate-400 hover:text-white text-xs font-semibold px-1">Hide</button>
@@ -132,7 +132,7 @@
   <!-- Hint Banner -->
   <div id="nav-hint" class="fixed left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700" style="bottom: 165px;">
     <div class="glass-dark text-white/95 rounded-full px-3.5 py-1 text-[10px] sm:text-xs font-medium tracking-wide whitespace-nowrap shadow-lg">
-      v29 • Turn 180° with phone • Tap Lock Front to reset
+      v30 • Gyro + Drag both active • Tap Lock Front to reset
     </div>
   </div>
 
@@ -217,7 +217,7 @@
   </div>
 
   <script>
-    const VERSION = 'v29';
+    const VERSION = 'v30';
     const toastEl = document.getElementById('toast');
     const toastText = document.getElementById('toast-text');
     let toastTimer = null;
@@ -264,6 +264,7 @@
     let cart = {};
     let selectedProduct = null, selectedMesh = null, originalEmissive = null;
 
+    // Combined look state: manual drag offsets stay active alongside gyro deltas
     let cameraYaw = 0, cameraPitch = -0.02;
     let manualYaw = 0, manualPitch = -0.02;
     let gyroYawTarget = 0, gyroPitchTarget = 0;
@@ -280,7 +281,6 @@
     let headingBase = null;
     let pitchBase = null;
     let orientEventCount = 0;
-    let activeOrientEvent = 'deviceorientation';
 
     // Step walk state
     let stepWalkEnabled = false, stepSensitivity = 'high';
@@ -305,7 +305,7 @@
     }
 
     function shortestAngleDiffRad(targetDeg, baseDeg) {
-      let diff = ((targetDeg - baseDeg + 540) % 360) - 180;
+      const diff = ((targetDeg - baseDeg + 540) % 360) - 180;
       return THREE.MathUtils.degToRad(-diff);
     }
 
@@ -330,19 +330,17 @@
       gyroPitchTarget = 0;
       manualYaw = 0;
       manualPitch = 0;
-      showToast(`${VERSION} • Front locked to current direction`);
+      showToast(`${VERSION} • Front & manual offset reset`);
     }
 
     function handleDeviceOrientation(e) {
       if (e.beta === null && e.alpha === null) return;
       orientEventCount += 1;
 
-      // Prefer true compass heading (iOS Safari) or absolute alpha (Android)
       let heading = null;
       if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
         heading = e.webkitCompassHeading;
       } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
-        // Convert alpha so turning 180° around rotates view 180°
         heading = (360 - e.alpha) % 360;
       }
 
@@ -360,12 +358,10 @@
       if (heading !== null && headingBase === null) headingBase = heading;
       if (typeof e.beta === 'number' && pitchBase === null) pitchBase = e.beta;
 
-      // Full 360° yaw when turning body/phone around
       if (heading !== null && headingBase !== null) {
         gyroYawTarget = shortestAngleDiffRad(heading, headingBase);
       }
 
-      // Gentle relative pitch (clamped so floor/ceiling never flips over)
       if (typeof e.beta === 'number' && pitchBase !== null) {
         const dBeta = THREE.MathUtils.clamp(e.beta - pitchBase, -45, 45);
         gyroPitchTarget = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dBeta * 0.55), -0.45, 0.35);
@@ -383,26 +379,33 @@
             if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return showToast('Permission denied');
           }
           gyroEnabled = true;
-          lockFrontDirection();
-          activeOrientEvent = 'deviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+          // Keep current manualYaw/manualPitch so user can still fine-tune with touch drag
+          headingBase = null;
+          pitchBase = null;
+          gyroYawTarget = 0;
+          gyroPitchTarget = 0;
           window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
-          if (activeOrientEvent === 'deviceorientationabsolute') {
+          if ('deviceorientationabsolute' in window) {
             window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, { passive: true });
           }
           dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse');
           stateEl.textContent = 'ON';
-          showToast(`${VERSION} • Gyro 360 ON — Turn 180° to see behind`);
+          showToast(`${VERSION} • Gyro 360 + Touch Drag ON`);
         } catch {
           showToast('Could not enable Gyro 360');
         }
       } else {
         gyroEnabled = false;
-        gyroYawTarget = 0; gyroPitchTarget = 0;
+        // Bake current gyro angle into manual offset so turning gyro off doesn't snap back
+        manualYaw += gyroYawTarget;
+        manualPitch = THREE.MathUtils.clamp(manualPitch + gyroPitchTarget, -0.75, 0.65);
+        gyroYawTarget = 0;
+        gyroPitchTarget = 0;
         window.removeEventListener('deviceorientation', handleDeviceOrientation);
         window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation);
         dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse');
         stateEl.textContent = 'OFF';
-        showToast(`${VERSION} • Gyro 360 OFF`);
+        showToast(`${VERSION} • Gyro 360 OFF (angle kept)`);
       }
     }
 
@@ -733,7 +736,8 @@
     function onPointerMove(x, y) {
       if (!isDragging) return;
       const dx = x - lastPointerPos.x, dy = y - lastPointerPos.y; dragDistance += Math.hypot(dx, dy);
-      manualYaw -= dx * 0.0045; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0035, -0.55, 0.45);
+      manualYaw -= dx * 0.005;
+      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.75, 0.65);
       lastPointerPos = { x, y };
     }
     function onPointerUp(x, y) {
@@ -776,7 +780,7 @@
       }
 
       const desiredYaw = manualYaw + (gyroEnabled ? gyroYawTarget : 0);
-      const desiredPitch = THREE.MathUtils.clamp(manualPitch + (gyroEnabled ? gyroPitchTarget : 0), -0.55, 0.45);
+      const desiredPitch = THREE.MathUtils.clamp(manualPitch + (gyroEnabled ? gyroPitchTarget : 0), -0.75, 0.65);
 
       currentCamPos.lerp(targetCamPos, 1 - Math.exp(-7.5 * dt));
       cameraYaw += (desiredYaw - cameraYaw) * (1 - Math.exp(-12 * dt));
