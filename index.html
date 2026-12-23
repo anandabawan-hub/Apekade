@@ -3,80 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FreshMart 3D • Virtual Supermarket</title>
+  <title>FreshMart 3D v28 • Virtual Supermarket</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #111827;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
+      background-color: #111827; user-select: none; -webkit-user-select: none; touch-action: none;
     }
-    #canvas-container {
-      width: 100%;
-      height: 100%;
-      display: block;
-      position: relative;
-      cursor: grab;
-    }
-    #canvas-container:active {
-      cursor: grabbing;
-    }
+    #canvas-container { width: 100%; height: 100%; display: block; position: relative; cursor: grab; }
+    #canvas-container:active { cursor: grabbing; }
     .glass {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
     }
     .glass-dark {
-      background: rgba(15, 23, 42, 0.76);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
-    .sheet-enter {
-      transform: translateY(0%);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .sheet-exit {
-      transform: translateY(110%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .toast-anim {
-      animation: toastFade 0.28s ease-out;
-    }
+    .sheet-enter { transform: translateY(0%); opacity: 1; pointer-events: auto; }
+    .sheet-exit { transform: translateY(110%); opacity: 0; pointer-events: none; }
+    .toast-anim { animation: toastFade 0.25s ease-out; }
     @keyframes toastFade {
-      from { opacity: 0; transform: translate(-50%, 12px); }
+      from { opacity: 0; transform: translate(-50%, 10px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
   </style>
 </head>
 <body class="text-slate-900">
 
-  <!-- 3D Viewport Container -->
   <div id="canvas-container"></div>
 
   <!-- Top Minimal Floating Bar -->
-  <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 py-3 sm:px-6 pointer-events-none">
-    <!-- Brand Badge -->
-    <div class="glass pointer-events-auto rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-        FM
+  <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 pointer-events-none">
+    <div class="glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+        v28
       </div>
       <div class="leading-tight">
-        <div class="text-sm font-bold tracking-tight text-slate-900">FreshMart 3D</div>
+        <div class="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
+          <span>FreshMart 3D</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v28</span>
+        </div>
         <div class="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           Live • 3 Shoppers inside
@@ -84,9 +54,8 @@
       </div>
     </div>
 
-    <!-- Right Action Pills -->
     <div class="flex items-center gap-2 pointer-events-auto">
-      <button id="audio-toggle" class="glass rounded-2xl px-3 py-2 flex items-center gap-2 text-xs font-semibold text-slate-800 hover:bg-white transition active:scale-95" title="Toggle Ambient Store Audio">
+      <button id="audio-toggle" class="glass rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:bg-white transition active:scale-95">
         <span id="audio-icon" class="text-base leading-none">🔇</span>
         <span class="hidden sm:inline" id="audio-label">Audio Off</span>
       </button>
@@ -102,7 +71,7 @@
     </div>
   </header>
 
-  <!-- Sensor Controls Strip (Gyro Look + Recenter + Step Walk + Sensitivity) -->
+  <!-- Sensor Controls Strip -->
   <div class="fixed left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 px-3 pointer-events-none w-full max-w-lg" style="top: 68px;">
     <button id="gyro-toggle" class="glass pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 hover:bg-white transition active:scale-95">
       <span id="gyro-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -141,11 +110,11 @@
     </button>
   </div>
 
-  <!-- Collapsible Sensor Debug Bar -->
-  <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 116px;">
+  <!-- Collapsible Sensor Debug Bar (hidden by default so viewport stays open) -->
+  <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 114px;">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 font-semibold">
-        <span class="text-slate-400">HTTPS/Secure:</span>
+        <span class="text-slate-400">v28 • HTTPS:</span>
         <span id="dbg-secure" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-200">Checking...</span>
       </div>
       <button id="dbg-hide-btn" class="text-slate-400 hover:text-white text-xs font-semibold px-1">Hide</button>
@@ -162,17 +131,17 @@
   <!-- Hint Banner -->
   <div id="nav-hint" class="fixed left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700" style="bottom: 165px;">
     <div class="glass-dark text-white/95 rounded-full px-3.5 py-1 text-[10px] sm:text-xs font-medium tracking-wide whitespace-nowrap shadow-lg">
-      Drag to look • D-pad or floor rings to walk
+      v28 • Drag to look • D-pad or floor rings to walk
     </div>
   </div>
 
   <!-- Virtual D-Pad -->
   <div id="virtual-dpad" class="fixed left-3 sm:left-5 z-20 flex flex-col items-center gap-1 select-none" style="bottom: 76px;">
-    <button id="dpad-up" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg" aria-label="Walk Forward">▲</button>
+    <button id="dpad-up" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▲</button>
     <div class="flex items-center gap-1">
-      <button id="dpad-left" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg" aria-label="Strafe Left">◀</button>
-      <button id="dpad-down" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg" aria-label="Walk Backward">▼</button>
-      <button id="dpad-right" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg" aria-label="Strafe Right">▶</button>
+      <button id="dpad-left" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">◀</button>
+      <button id="dpad-down" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▼</button>
+      <button id="dpad-right" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▶</button>
     </div>
   </div>
 
@@ -191,14 +160,14 @@
     </div>
   </div>
 
-  <!-- Quick-Jump Street View Navigation Pills -->
+  <!-- Quick-Jump Navigation -->
   <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 glass rounded-full p-1 whitespace-nowrap">
     <button data-wp="0" class="wp-btn px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition bg-emerald-600 text-white shadow-sm">Start</button>
     <button data-wp="2" class="wp-btn px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition text-slate-700 hover:bg-white/70">Mid Aisle</button>
     <button data-wp="4" class="wp-btn px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition text-slate-700 hover:bg-white/70">Cashier</button>
   </nav>
 
-  <!-- Product Details Bottom Sheet -->
+  <!-- Product Bottom Sheet -->
   <div id="product-sheet" class="fixed bottom-0 left-0 right-0 z-30 flex justify-center p-3 sm:p-5 transition-all duration-300 ease-out sheet-exit">
     <div class="glass w-full max-w-md rounded-3xl p-5 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
@@ -209,18 +178,10 @@
         </div>
         <button id="ps-close" class="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-300/70 flex items-center justify-center text-slate-700 font-bold transition">&times;</button>
       </div>
-
       <div class="mt-4 flex items-center justify-between bg-white/60 rounded-2xl px-4 py-3">
-        <div>
-          <div class="text-[11px] font-medium text-slate-500">Pack Size / Weight</div>
-          <div id="ps-weight" class="text-sm font-semibold text-slate-800">250g Tin</div>
-        </div>
-        <div class="text-right">
-          <div class="text-[11px] font-medium text-slate-500">Price</div>
-          <div id="ps-price" class="text-lg font-bold text-emerald-700">Rs. 1,150</div>
-        </div>
+        <div><div class="text-[11px] font-medium text-slate-500">Pack Size / Weight</div><div id="ps-weight" class="text-sm font-semibold text-slate-800">250g Tin</div></div>
+        <div class="text-right"><div class="text-[11px] font-medium text-slate-500">Price</div><div id="ps-price" class="text-lg font-bold text-emerald-700">Rs. 1,150</div></div>
       </div>
-
       <div class="mt-4 flex items-center gap-2.5">
         <button id="ps-add-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-sm">
           <span>Add to Basket</span>
@@ -230,14 +191,11 @@
     </div>
   </div>
 
-  <!-- Cashier / Checkout Bill Modal -->
+  <!-- Checkout Modal -->
   <div id="checkout-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
     <div class="bg-white rounded-3xl w-full max-w-md max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold">Cashier Checkout</h3>
-          <p class="text-[11px] text-slate-300">Express Delivery • Same-Day Dispatch</p>
-        </div>
+        <div><h3 class="text-base font-bold">Cashier Checkout</h3><p class="text-[11px] text-slate-300">Express Delivery • Same-Day Dispatch</p></div>
         <button id="checkout-close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg leading-none">&times;</button>
       </div>
       <div id="checkout-body" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
@@ -252,12 +210,13 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden">
     <div class="glass-dark text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl toast-anim whitespace-nowrap" id="toast-text">Added to basket</div>
   </div>
 
   <script>
+    const VERSION = 'v28';
     const toastEl = document.getElementById('toast');
     const toastText = document.getElementById('toast-text');
     let toastTimer = null;
@@ -278,7 +237,7 @@
     }
 
     window.onerror = (message, source, lineno) => {
-      showDebugError(`JS Error: ${message} (line ${lineno})`);
+      showDebugError(`${VERSION} JS Error: ${message} (line ${lineno})`);
       return false;
     };
 
@@ -304,7 +263,6 @@
     let cart = {};
     let selectedProduct = null, selectedMesh = null, originalEmissive = null;
 
-    // Look state: manual offsets (drag) + calibrated gyro deltas
     let cameraYaw = 0, cameraPitch = -0.02;
     let manualYaw = 0, manualPitch = -0.02;
     let gyroYawDelta = 0, gyroPitchDelta = 0;
@@ -314,19 +272,17 @@
     let activeWaypointIndex = 0;
 
     let isDragging = false, dragDistance = 0;
-    let pointerDownPos = { x: 0, y: 0 }, lastPointerPos = { x: 0, y: 0 };
+    let lastPointerPos = { x: 0, y: 0 };
 
-    // Gyro state (angle-agnostic relative calibration)
+    // Gyro state (non-blocking, bounded delta so high beta/gamma never freezes view)
     let gyroEnabled = false;
     let gyroBaseBeta = null, gyroBaseGamma = null, gyroBaseAlpha = null;
-    let hasGyroData = false, orientEventCount = 0;
+    let orientEventCount = 0;
 
     // Step walk state
-    let stepWalkEnabled = false;
-    let stepSensitivity = 'high';
+    let stepWalkEnabled = false, stepSensitivity = 'high';
     let stepCount = 0, lastStepTime = 0, peakDeltaAcc = 0;
-    let gravityVec = { x: 0, y: 0, z: 0 };
-    let stepArmed = true;
+    let gravityVec = { x: 0, y: 0, z: 0 }, stepArmed = true;
 
     const STEP_THRESHOLDS = {
       high:   { peak: 1.05, reset: 0.45, gap: 260 },
@@ -339,24 +295,18 @@
     let cashierHitMeshes = [];
     let audioCtx = null, audioPlaying = false, audioInterval = null, masterGain = null;
 
-    // Debug bar
     function initDebugBar() {
       const secureBadge = document.getElementById('dbg-secure');
       if (window.isSecureContext) {
-        secureBadge.textContent = 'OK (Secure)';
+        secureBadge.textContent = 'OK';
         secureBadge.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
       } else {
-        secureBadge.textContent = 'BLOCKED (HTTPS needed)';
+        secureBadge.textContent = 'BLOCKED';
         secureBadge.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30';
       }
       const bar = document.getElementById('sensor-debug-bar');
       document.getElementById('debug-toggle').addEventListener('click', () => bar.classList.toggle('hidden'));
       document.getElementById('dbg-hide-btn').addEventListener('click', () => bar.classList.add('hidden'));
-    }
-
-    function getScreenAngle() {
-      const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-      return ((a % 360) + 360) % 360;
     }
 
     function recenterGyro() {
@@ -366,14 +316,12 @@
       gyroYawDelta = 0;
       gyroPitchDelta = 0;
       manualPitch = 0;
-      showToast('Gyro recentered to forward view');
+      showToast(`${VERSION} • Gyro recentered`);
     }
 
     function handleDeviceOrientation(e) {
       if (e.beta === null || e.gamma === null) return;
       orientEventCount += 1;
-      hasGyroData = true;
-
       document.getElementById('dbg-orient').textContent = `b:${e.beta.toFixed(0)} g:${e.gamma.toFixed(0)}`;
       document.getElementById('dbg-orient-cnt').textContent = orientEventCount;
 
@@ -386,19 +334,12 @@
         return;
       }
 
-      const angle = getScreenAngle();
-      let dBeta = e.beta - gyroBaseBeta;
-      let dGamma = e.gamma - gyroBaseGamma;
-      if (angle === 90) [dBeta, dGamma] = [-dGamma, dBeta];
-      else if (angle === 270) [dBeta, dGamma] = [dGamma, -dBeta];
+      // Bounded relative tilt so holding at 80-90 deg stays responsive & never sinks
+      const dBeta = THREE.MathUtils.clamp(e.beta - gyroBaseBeta, -45, 45);
+      const dGamma = THREE.MathUtils.clamp(e.gamma - gyroBaseGamma, -45, 45);
 
-      // Relative pitch clamped so 90° holding never sinks into floor
-      gyroPitchDelta = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dBeta * 0.72), -0.55, 0.45);
-
-      let dAlpha = (e.alpha || 0) - (gyroBaseAlpha || 0);
-      if (dAlpha > 180) dAlpha -= 360;
-      if (dAlpha < -180) dAlpha += 360;
-      gyroYawDelta = THREE.MathUtils.degToRad(-dAlpha * 0.45);
+      gyroPitchDelta = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dBeta * 0.65), -0.52, 0.42);
+      gyroYawDelta = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dGamma * 0.6), -0.75, 0.75);
     }
 
     async function toggleGyroLook() {
@@ -413,11 +354,10 @@
           }
           gyroEnabled = true;
           recenterGyro();
-          hasGyroData = false;
           window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
           dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse');
           stateEl.textContent = 'ON';
-          showToast('Gyro ON • Hold & recenter if needed');
+          showToast(`${VERSION} • Gyro ON`);
         } catch {
           showToast('Could not enable Gyro');
         }
@@ -427,7 +367,7 @@
         window.removeEventListener('deviceorientation', handleDeviceOrientation);
         dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse');
         stateEl.textContent = 'OFF';
-        showToast('Gyro OFF');
+        showToast(`${VERSION} • Gyro OFF`);
       }
     }
 
@@ -435,13 +375,10 @@
       stepCount += 1;
       document.getElementById('step-count').textContent = stepCount;
       document.getElementById('dbg-steps').textContent = stepCount;
-
-      const fx = -Math.sin(cameraYaw);
-      const fz = -Math.cos(cameraYaw);
+      const fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw);
       const nextX = THREE.MathUtils.clamp(targetCamPos.x + fx * 0.72, -1.65, 1.65);
       const nextZ = THREE.MathUtils.clamp(targetCamPos.z + fz * 0.72, -9.2, 11.2);
       targetCamPos.set(nextX, 1.62, nextZ);
-
       if (nextZ <= -8.0 && activeWaypointIndex !== WAYPOINTS.length - 1) {
         activeWaypointIndex = WAYPOINTS.length - 1;
         setTimeout(() => openCheckoutModal(), 550);
@@ -450,9 +387,7 @@
 
     function handleDeviceMotion(e) {
       let mag = 0;
-      const acc = e.acceleration;
-      const accG = e.accelerationIncludingGravity;
-
+      const acc = e.acceleration, accG = e.accelerationIncludingGravity;
       if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
         mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
       } else if (accG && accG.x !== null) {
@@ -461,30 +396,22 @@
         gravityVec.y = a * gravityVec.y + (1 - a) * (accG.y || 0);
         gravityVec.z = a * gravityVec.z + (1 - a) * (accG.z || 0);
         mag = Math.hypot((accG.x || 0) - gravityVec.x, (accG.y || 0) - gravityVec.y, (accG.z || 0) - gravityVec.z);
-      } else {
-        return;
-      }
+      } else return;
 
       if (mag > peakDeltaAcc) peakDeltaAcc = mag;
       document.getElementById('dbg-acc').textContent = `${mag.toFixed(2)} / ${peakDeltaAcc.toFixed(2)}`;
-
       if (!stepWalkEnabled) return;
       const cfg = STEP_THRESHOLDS[stepSensitivity] || STEP_THRESHOLDS.high;
       const now = performance.now();
       if (mag < cfg.reset) stepArmed = true;
       if (stepArmed && mag >= cfg.peak && now - lastStepTime > cfg.gap) {
-        stepArmed = false;
-        lastStepTime = now;
-        advanceOneStep();
+        stepArmed = false; lastStepTime = now; advanceOneStep();
       }
     }
 
     async function toggleStepWalk() {
-      const dot = document.getElementById('step-dot');
-      const stateEl = document.getElementById('step-state');
-      const counterPill = document.getElementById('step-counter-pill');
-      const testStepBtn = document.getElementById('test-step-btn');
-
+      const dot = document.getElementById('step-dot'), stateEl = document.getElementById('step-state');
+      const counterPill = document.getElementById('step-counter-pill'), testStepBtn = document.getElementById('test-step-btn');
       if (!stepWalkEnabled) {
         try {
           if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
@@ -493,31 +420,22 @@
           stepWalkEnabled = true;
           window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
           dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse');
-          stateEl.textContent = 'ON';
-          counterPill.classList.remove('hidden');
-          testStepBtn.classList.remove('hidden');
-          showToast('Step Walk ON');
-        } catch {
-          showToast('Could not enable Step Walk');
-        }
+          stateEl.textContent = 'ON'; counterPill.classList.remove('hidden'); testStepBtn.classList.remove('hidden');
+          showToast(`${VERSION} • Step ON`);
+        } catch { showToast('Could not enable Step Walk'); }
       } else {
         stepWalkEnabled = false;
         window.removeEventListener('devicemotion', handleDeviceMotion);
         dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse');
-        stateEl.textContent = 'OFF';
-        counterPill.classList.add('hidden');
-        testStepBtn.classList.add('hidden');
-        showToast('Step Walk OFF');
+        stateEl.textContent = 'OFF'; counterPill.classList.add('hidden'); testStepBtn.classList.add('hidden');
+        showToast(`${VERSION} • Step OFF`);
       }
     }
 
     document.getElementById('gyro-toggle').addEventListener('click', toggleGyroLook);
     document.getElementById('gyro-recenter').addEventListener('click', recenterGyro);
     document.getElementById('step-toggle').addEventListener('click', toggleStepWalk);
-    document.getElementById('step-sens').addEventListener('change', (e) => {
-      stepSensitivity = e.target.value;
-      showToast(`Sensitivity: ${e.target.value.toUpperCase()}`);
-    });
+    document.getElementById('step-sens').addEventListener('change', (e) => { stepSensitivity = e.target.value; showToast(`Sens: ${e.target.value.toUpperCase()}`); });
     document.getElementById('test-step-btn').addEventListener('click', () => { advanceOneStep(); showToast(`Step ${stepCount}`); });
 
     function bindDpadButton(id, dir) {
@@ -525,17 +443,10 @@
       if (!btn) return;
       const start = (e) => { e.preventDefault(); moveState[dir] = true; };
       const end = (e) => { e.preventDefault(); moveState[dir] = false; };
-      btn.addEventListener('mousedown', start);
-      btn.addEventListener('mouseup', end);
-      btn.addEventListener('mouseleave', end);
-      btn.addEventListener('touchstart', start, { passive: false });
-      btn.addEventListener('touchend', end, { passive: false });
-      btn.addEventListener('touchcancel', end, { passive: false });
+      btn.addEventListener('mousedown', start); btn.addEventListener('mouseup', end); btn.addEventListener('mouseleave', end);
+      btn.addEventListener('touchstart', start, { passive: false }); btn.addEventListener('touchend', end, { passive: false }); btn.addEventListener('touchcancel', end, { passive: false });
     }
-    bindDpadButton('dpad-up', 'forward');
-    bindDpadButton('dpad-down', 'backward');
-    bindDpadButton('dpad-left', 'left');
-    bindDpadButton('dpad-right', 'right');
+    bindDpadButton('dpad-up', 'forward'); bindDpadButton('dpad-down', 'backward'); bindDpadButton('dpad-left', 'left'); bindDpadButton('dpad-right', 'right');
 
     // Three.js Scene
     const container = document.getElementById('canvas-container');
@@ -549,19 +460,13 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.innerHTML = ''; container.appendChild(renderer.domElement);
 
-    const raycaster = new THREE.Raycaster();
-    const pointerNDC = new THREE.Vector2();
-
+    const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
     scene.add(new THREE.HemisphereLight('#ffffff', '#cbd5e1', 0.95));
     const dirLight = new THREE.DirectionalLight('#ffffff', 0.75);
-    dirLight.position.set(4, 9, 6);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.position.set(4, 9, 6); dirLight.castShadow = true; dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
 
     function createProductLabelTexture(product) {
@@ -570,10 +475,8 @@
       ctx.fillStyle = product.color; ctx.fillRect(0, 0, 256, 256);
       ctx.fillStyle = product.accent; ctx.fillRect(0, 82, 256, 92);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(product.labelTitle, 128, 124);
-      ctx.font = 'bold 20px Inter, sans-serif'; ctx.fillText(product.labelSub, 128, 156);
-      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '600 18px Inter, sans-serif';
-      ctx.fillText(`Rs. ${product.price}`, 128, 224);
+      ctx.fillText(product.labelTitle, 128, 124); ctx.font = 'bold 20px Inter, sans-serif'; ctx.fillText(product.labelSub, 128, 156);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '600 18px Inter, sans-serif'; ctx.fillText(`Rs. ${product.price}`, 128, 224);
       return new THREE.CanvasTexture(c);
     }
 
@@ -583,8 +486,7 @@
       ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 48);
       ctx.fillStyle = '#fef08a'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.textAlign = 'center';
       for (let x = 64; x < 512; x += 128) ctx.fillText(priceText, x, 32);
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(3, 1);
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 1);
       return tex;
     }
 
@@ -592,8 +494,7 @@
       const c = document.createElement('canvas'); c.width = 512; c.height = 128;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#065f46'; ctx.fillRect(0, 0, 512, 128);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(title, 256, 62);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(title, 256, 62);
       ctx.fillStyle = '#a7f3d0'; ctx.font = '600 24px Inter, sans-serif'; ctx.fillText(sub, 256, 102);
       return new THREE.CanvasTexture(c);
     }
@@ -603,24 +504,18 @@
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 256, 256);
       ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
-      ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128);
-      ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 20);
+      ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128); ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 20);
       return tex;
     }
 
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 30), new THREE.MeshStandardMaterial({ map: createFloorTileTexture(), roughness: 0.25, metalness: 0.08 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-
     const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(14, 30), new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.9 }));
     ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 4.6; scene.add(ceiling);
 
     const ledMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-    for (let z = -10; z <= 10; z += 5) {
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 3.6), ledMat);
-      strip.position.set(0, 4.55, z); scene.add(strip);
-    }
+    for (let z = -10; z <= 10; z += 5) { const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 3.6), ledMat); strip.position.set(0, 4.55, z); scene.add(strip); }
 
     const wallMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.85 });
     const backWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 5), wallMat); backWall.position.set(0, 2.5, -14.5);
@@ -648,78 +543,51 @@
         case 'carton': geo = new THREE.BoxGeometry(0.16, 0.32, 0.14); break;
         default: geo = new THREE.BoxGeometry(0.22, 0.30, 0.12);
       }
-      const mesh = new THREE.Mesh(geo, labelMat);
-      mesh.castShadow = true; mesh.receiveShadow = true;
-      mesh.userData = { product };
-      productMeshes.push(mesh);
-      return mesh;
+      const mesh = new THREE.Mesh(geo, labelMat); mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData = { product };
+      productMeshes.push(mesh); return mesh;
     }
 
     function buildShelfUnit(xPos, zCenter, sideSign, headerTitle, headerSub, productPool) {
       const unitWidth = 11.2, unitDepth = 0.72, unitHeight = 2.65;
       const shelfGroup = new THREE.Group(); shelfGroup.position.set(xPos, 0, zCenter);
-
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.08, unitHeight, unitWidth), backPanelMat);
-      back.position.set(sideSign * (unitDepth / 2), unitHeight / 2, 0); back.receiveShadow = true; shelfGroup.add(back);
-
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.08, unitHeight, unitWidth), backPanelMat); back.position.set(sideSign * (unitDepth / 2), unitHeight / 2, 0); shelfGroup.add(back);
       for (let z = -unitWidth / 2; z <= unitWidth / 2; z += unitWidth / 3) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, unitHeight, 0.09), metalFrameMat);
-        post.position.set(-sideSign * (unitDepth / 2 - 0.05), unitHeight / 2, z); shelfGroup.add(post);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, unitHeight, 0.09), metalFrameMat); post.position.set(-sideSign * (unitDepth / 2 - 0.05), unitHeight / 2, z); shelfGroup.add(post);
       }
-
       [0.22, 0.76, 1.32, 1.88, 2.42].forEach((y, tIdx) => {
-        const board = new THREE.Mesh(new THREE.BoxGeometry(unitDepth, 0.05, unitWidth), shelfBoardMat);
-        board.position.set(0, y, 0); board.receiveShadow = true; board.castShadow = true; shelfGroup.add(board);
-
+        const board = new THREE.Mesh(new THREE.BoxGeometry(unitDepth, 0.05, unitWidth), shelfBoardMat); board.position.set(0, y, 0); shelfGroup.add(board);
         const stripPrice = productPool[tIdx % productPool.length];
         const strip = new THREE.Mesh(new THREE.PlaneGeometry(unitWidth - 0.2, 0.065), new THREE.MeshBasicMaterial({ map: createPriceStripTexture(`Rs. ${stripPrice.price}`) }));
-        strip.position.set(-sideSign * (unitDepth / 2 + 0.005), y, 0);
-        strip.rotation.y = sideSign > 0 ? -Math.PI / 2 : Math.PI / 2;
-        shelfGroup.add(strip);
-
+        strip.position.set(-sideSign * (unitDepth / 2 + 0.005), y, 0); strip.rotation.y = sideSign > 0 ? -Math.PI / 2 : Math.PI / 2; shelfGroup.add(strip);
         if (tIdx < 4) {
           const prod = productPool[tIdx % productPool.length];
           for (let z = -unitWidth / 2 + 0.7; z <= unitWidth / 2 - 0.7; z += 0.68) {
             const pMesh = buildProductMesh(prod);
             const hOffset = prod.shape === 'bottle' ? 0.21 : prod.shape === 'box_tall' ? 0.215 : prod.shape === 'can' ? 0.125 : 0.17;
             pMesh.position.set(-sideSign * 0.08, y + hOffset, z);
-            if (prod.shape.includes('box') || prod.shape === 'bag' || prod.shape === 'carton') {
-              pMesh.rotation.y = sideSign > 0 ? -Math.PI / 2 : Math.PI / 2;
-            }
+            if (prod.shape.includes('box') || prod.shape === 'bag' || prod.shape === 'carton') pMesh.rotation.y = sideSign > 0 ? -Math.PI / 2 : Math.PI / 2;
             shelfGroup.add(pMesh);
           }
         }
       });
-
       const sign = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.56, 2.3), new THREE.MeshStandardMaterial({ map: createAisleSignTexture(headerTitle, headerSub), roughness: 0.4 }));
       sign.position.set(-sideSign * 0.45, 3.25, 2.0); shelfGroup.add(sign);
-      for (const pz of [1.2, 2.8]) {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.4, 8), metalFrameMat);
-        pole.position.set(-sideSign * 0.45, 3.9, pz); shelfGroup.add(pole);
-      }
       scene.add(shelfGroup);
     }
 
     buildShelfUnit(-2.85, 1.5, -1, 'AISLE 01', 'Pantry & Essentials', PRODUCTS.slice(0, 5));
     buildShelfUnit(2.85, 1.5, 1, 'AISLE 02', 'Beverages & Dairy', [PRODUCTS[5], PRODUCTS[6], PRODUCTS[7], PRODUCTS[0]]);
 
-    // Cashier
     const cashierGroup = new THREE.Group(); cashierGroup.position.set(0, 0, -11.4);
     const counterBody = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.96, 1.25), new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.45, metalness: 0.2 }));
-    counterBody.position.set(0, 0.48, 0); counterBody.castShadow = true; counterBody.receiveShadow = true;
-    cashierGroup.add(counterBody); cashierHitMeshes.push(counterBody);
-
+    counterBody.position.set(0, 0.48, 0); cashierGroup.add(counterBody); cashierHitMeshes.push(counterBody);
     const belt = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 0.85), new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.85 }));
     belt.position.set(-0.55, 0.99, 0); cashierGroup.add(belt); cashierHitMeshes.push(belt);
-
     const regScreen = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.38, 0.05), new THREE.MeshBasicMaterial({ color: '#10b981' }));
     regScreen.position.set(1.2, 1.48, 0.18); regScreen.rotation.x = -0.25; cashierGroup.add(regScreen); cashierHitMeshes.push(regScreen);
-
     const coSign = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.58, 0.12), new THREE.MeshStandardMaterial({ map: createAisleSignTexture('CHECKOUT', 'Tap Counter to Pay'), roughness: 0.35 }));
-    coSign.position.set(0, 3.1, 0); cashierGroup.add(coSign);
-    scene.add(cashierGroup);
+    coSign.position.set(0, 3.1, 0); cashierGroup.add(coSign); scene.add(cashierGroup);
 
-    // Waypoints
     WAYPOINTS.forEach((wp, idx) => {
       const isCashier = idx === WAYPOINTS.length - 1;
       const group = new THREE.Group(); group.position.set(wp.pos.x, 0.02, wp.pos.z);
@@ -730,7 +598,6 @@
       waypointMeshes.push(hitDisc); scene.add(group);
     });
 
-    // Shoppers
     function createShopper(name, shirtColor, pantsColor, zStart, xLane, greeting, avatarLetter, badgeBg) {
       const g = new THREE.Group(); g.position.set(xLane, 0, zStart);
       const legMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 });
@@ -747,173 +614,103 @@
     createShopper('Nimali', '#4f46e5', '#1e293b', 3.5, -1.25, '"Hi! The Ceylon Gold Tea tins on Aisle 01 are really fresh today."', 'N', '#4f46e5');
     createShopper('Kasun', '#0d9488', '#334155', -2.8, 1.25, '"Hey there! Just grabbing some fresh milk and orange juice before checkout."', 'K', '#0d9488');
 
-    // Cart & UI
     function updateCartUI() {
       let count = 0, total = 0;
-      Object.entries(cart).forEach(([id, qty]) => {
-        const p = PRODUCTS.find(x => x.id === id);
-        if (p) { count += qty; total += p.price * qty; }
-      });
+      Object.entries(cart).forEach(([id, qty]) => { const p = PRODUCTS.find(x => x.id === id); if (p) { count += qty; total += p.price * qty; } });
       document.getElementById('cart-count').textContent = count;
       document.getElementById('cart-total-badge').textContent = `Rs. ${total.toLocaleString()}`;
     }
 
     function moveToWaypoint(index) {
-      const wp = WAYPOINTS[index];
-      if (!wp) return;
+      const wp = WAYPOINTS[index]; if (!wp) return;
       activeWaypointIndex = index; targetCamPos.copy(wp.pos);
       document.querySelectorAll('.wp-btn').forEach(btn => {
         const active = Number(btn.dataset.wp) === index;
-        btn.classList.toggle('bg-emerald-600', active); btn.classList.toggle('text-white', active); btn.classList.toggle('shadow-sm', active);
-        btn.classList.toggle('text-slate-700', !active);
+        btn.classList.toggle('bg-emerald-600', active); btn.classList.toggle('text-white', active); btn.classList.toggle('shadow-sm', active); btn.classList.toggle('text-slate-700', !active);
       });
       if (index === WAYPOINTS.length - 1) setTimeout(() => openCheckoutModal(), 550);
     }
 
-    function clearProductHighlight() {
-      if (selectedMesh && originalEmissive) selectedMesh.material.emissive.copy(originalEmissive);
-      selectedMesh = null; originalEmissive = null;
-    }
-
+    function clearProductHighlight() { if (selectedMesh && originalEmissive) selectedMesh.material.emissive.copy(originalEmissive); selectedMesh = null; originalEmissive = null; }
     function openProductSheet(product, mesh) {
-      clearProductHighlight();
-      selectedProduct = product; selectedMesh = mesh;
-      originalEmissive = mesh.material.emissive.clone();
+      clearProductHighlight(); selectedProduct = product; selectedMesh = mesh; originalEmissive = mesh.material.emissive.clone();
       mesh.material.emissive.set('#10b981'); mesh.material.emissiveIntensity = 0.28;
-      document.getElementById('ps-category').textContent = product.category;
-      document.getElementById('ps-name').textContent = product.name;
-      document.getElementById('ps-sinhala').textContent = product.sinhala;
-      document.getElementById('ps-weight').textContent = product.weight;
-      document.getElementById('ps-price').textContent = `Rs. ${product.price.toLocaleString()}`;
-      document.getElementById('ps-add-price').textContent = `Rs. ${product.price.toLocaleString()}`;
-      const sheet = document.getElementById('product-sheet');
-      sheet.classList.remove('sheet-exit'); sheet.classList.add('sheet-enter');
+      document.getElementById('ps-category').textContent = product.category; document.getElementById('ps-name').textContent = product.name;
+      document.getElementById('ps-sinhala').textContent = product.sinhala; document.getElementById('ps-weight').textContent = product.weight;
+      document.getElementById('ps-price').textContent = `Rs. ${product.price.toLocaleString()}`; document.getElementById('ps-add-price').textContent = `Rs. ${product.price.toLocaleString()}`;
+      const sheet = document.getElementById('product-sheet'); sheet.classList.remove('sheet-exit'); sheet.classList.add('sheet-enter');
     }
-
-    function closeProductSheet() {
-      const sheet = document.getElementById('product-sheet');
-      sheet.classList.remove('sheet-enter'); sheet.classList.add('sheet-exit');
-      clearProductHighlight();
-    }
+    function closeProductSheet() { const sheet = document.getElementById('product-sheet'); sheet.classList.remove('sheet-enter'); sheet.classList.add('sheet-exit'); clearProductHighlight(); }
 
     function openCheckoutModal() {
-      const modal = document.getElementById('checkout-modal');
-      const body = document.getElementById('checkout-body');
-      const footer = document.getElementById('checkout-footer');
+      const modal = document.getElementById('checkout-modal'), body = document.getElementById('checkout-body'), footer = document.getElementById('checkout-footer');
       body.innerHTML = '';
       const entries = Object.entries(cart).filter(([, q]) => q > 0);
-      if (!entries.length) {
-        body.innerHTML = '<div class="text-center py-8"><div class="text-4xl mb-2">🛒</div><p class="text-sm font-semibold text-slate-800">Your basket is empty</p></div>';
-        footer.classList.add('hidden');
-      } else {
-        footer.classList.remove('hidden');
-        let subtotal = 0;
+      if (!entries.length) { body.innerHTML = '<div class="text-center py-8"><div class="text-4xl mb-2">🛒</div><p class="text-sm font-semibold text-slate-800">Your basket is empty</p></div>'; footer.classList.add('hidden'); }
+      else {
+        footer.classList.remove('hidden'); let subtotal = 0;
         entries.forEach(([id, qty]) => {
-          const p = PRODUCTS.find(x => x.id === id);
-          if (!p) return;
-          subtotal += p.price * qty;
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between bg-slate-50 rounded-2xl p-3 border border-slate-100';
+          const p = PRODUCTS.find(x => x.id === id); if (!p) return; subtotal += p.price * qty;
+          const row = document.createElement('div'); row.className = 'flex items-center justify-between bg-slate-50 rounded-2xl p-3 border border-slate-100';
           row.innerHTML = `<div><div class="text-sm font-semibold text-slate-900">${p.name}</div><div class="text-xs text-slate-500">${p.weight} • Rs. ${p.price.toLocaleString()}</div></div><div class="flex items-center gap-2"><button class="qty-btn w-7 h-7 rounded-full bg-white border font-bold" data-id="${p.id}" data-delta="-1">-</button><span class="text-sm font-semibold w-5 text-center">${qty}</span><button class="qty-btn w-7 h-7 rounded-full bg-white border font-bold" data-id="${p.id}" data-delta="1">+</button></div>`;
           body.appendChild(row);
         });
-        document.getElementById('co-subtotal').textContent = `Rs. ${subtotal.toLocaleString()}`;
-        document.getElementById('co-delivery').textContent = 'Rs. 350';
+        document.getElementById('co-subtotal').textContent = `Rs. ${subtotal.toLocaleString()}`; document.getElementById('co-delivery').textContent = 'Rs. 350';
         document.getElementById('co-total').textContent = `Rs. ${(subtotal + 350).toLocaleString()}`;
         body.querySelectorAll('.qty-btn').forEach(btn => btn.addEventListener('click', () => {
-          const id = btn.dataset.id, delta = Number(btn.dataset.delta);
-          cart[id] = Math.max(0, (cart[id] || 0) + delta);
-          if (!cart[id]) delete cart[id];
-          updateCartUI(); openCheckoutModal();
+          const id = btn.dataset.id, delta = Number(btn.dataset.delta); cart[id] = Math.max(0, (cart[id] || 0) + delta);
+          if (!cart[id]) delete cart[id]; updateCartUI(); openCheckoutModal();
         }));
       }
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeCheckoutModal() {
-      const modal = document.getElementById('checkout-modal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-    }
+    function closeCheckoutModal() { const modal = document.getElementById('checkout-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
 
     document.getElementById('ps-close').addEventListener('click', closeProductSheet);
-    document.getElementById('ps-add-btn').addEventListener('click', () => {
-      if (!selectedProduct) return;
-      cart[selectedProduct.id] = (cart[selectedProduct.id] || 0) + 1;
-      updateCartUI(); showToast(`Added ${selectedProduct.name}`); closeProductSheet();
-    });
+    document.getElementById('ps-add-btn').addEventListener('click', () => { if (!selectedProduct) return; cart[selectedProduct.id] = (cart[selectedProduct.id] || 0) + 1; updateCartUI(); showToast(`Added ${selectedProduct.name}`); closeProductSheet(); });
     document.getElementById('cart-button').addEventListener('click', openCheckoutModal);
     document.getElementById('checkout-close').addEventListener('click', closeCheckoutModal);
     document.getElementById('confirm-pay-btn').addEventListener('click', () => {
       const pin = Math.floor(1000 + Math.random() * 9000);
       document.getElementById('checkout-body').innerHTML = `<div class="text-center py-6 space-y-3"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">✓</div><h4 class="text-lg font-bold">Order Confirmed!</h4><div class="inline-block bg-slate-900 text-emerald-400 font-mono text-2xl font-bold tracking-[0.25em] px-6 py-3 rounded-2xl">${pin}</div></div>`;
-      document.getElementById('checkout-footer').classList.add('hidden');
-      cart = {}; updateCartUI();
+      document.getElementById('checkout-footer').classList.add('hidden'); cart = {}; updateCartUI();
     });
     document.querySelectorAll('.wp-btn').forEach(btn => btn.addEventListener('click', () => moveToWaypoint(Number(btn.dataset.wp))));
     document.getElementById('close-bubble').addEventListener('click', () => document.getElementById('shopper-bubble').classList.add('hidden'));
     setTimeout(() => { const h = document.getElementById('nav-hint'); if (h) h.style.opacity = '0'; }, 6500);
 
-    // Audio
     document.getElementById('audio-toggle').addEventListener('click', () => {
       const icon = document.getElementById('audio-icon'), label = document.getElementById('audio-label');
       if (!audioPlaying) {
         try {
-          if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            masterGain = audioCtx.createGain(); masterGain.gain.value = 0.08; masterGain.connect(audioCtx.destination);
-          }
+          if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); masterGain = audioCtx.createGain(); masterGain.gain.value = 0.08; masterGain.connect(audioCtx.destination); }
           if (audioCtx.state === 'suspended') audioCtx.resume();
           const chords = [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 392.00]];
           let step = 0;
-          const play = () => {
-            const now = audioCtx.currentTime;
-            chords[step++ % chords.length].forEach(f => {
-              const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-              osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
-              g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.18, now + 0.8); g.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
-              osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 4.0);
-            });
-          };
-          play(); audioInterval = setInterval(play, 3900); audioPlaying = true;
-          icon.textContent = '🔊'; label.textContent = 'Store Music';
+          const play = () => { const now = audioCtx.currentTime; chords[step++ % chords.length].forEach(f => { const osc = audioCtx.createOscillator(), g = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(f, now); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.18, now + 0.8); g.gain.exponentialRampToValueAtTime(0.0001, now + 3.8); osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 4.0); }); };
+          play(); audioInterval = setInterval(play, 3900); audioPlaying = true; icon.textContent = '🔊'; label.textContent = 'Store Music';
         } catch { showToast('Audio blocked'); }
-      } else {
-        clearInterval(audioInterval); audioPlaying = false;
-        icon.textContent = '🔇'; label.textContent = 'Audio Off';
-      }
+      } else { clearInterval(audioInterval); audioPlaying = false; icon.textContent = '🔇'; label.textContent = 'Audio Off'; }
     });
 
-    // Pointer / Raycast
     function onPointerDown(x, y) { isDragging = true; dragDistance = 0; lastPointerPos = { x, y }; }
     function onPointerMove(x, y) {
       if (!isDragging) return;
-      const dx = x - lastPointerPos.x, dy = y - lastPointerPos.y;
-      dragDistance += Math.hypot(dx, dy);
-      manualYaw -= dx * 0.0045;
-      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0035, -0.55, 0.45);
+      const dx = x - lastPointerPos.x, dy = y - lastPointerPos.y; dragDistance += Math.hypot(dx, dy);
+      manualYaw -= dx * 0.0045; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0035, -0.55, 0.45);
       lastPointerPos = { x, y };
     }
     function onPointerUp(x, y) {
       if (!isDragging) return; isDragging = false;
       if (dragDistance < 8) {
         const rect = renderer.domElement.getBoundingClientRect();
-        pointerNDC.x = ((x - rect.left) / rect.width) * 2 - 1;
-        pointerNDC.y = -((y - rect.top) / rect.height) * 2 + 1;
+        pointerNDC.x = ((x - rect.left) / rect.width) * 2 - 1; pointerNDC.y = -((y - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointerNDC, camera);
-        const pHits = raycaster.intersectObjects(productMeshes);
-        if (pHits.length) return openProductSheet(pHits[0].object.userData.product, pHits[0].object);
+        const pHits = raycaster.intersectObjects(productMeshes); if (pHits.length) return openProductSheet(pHits[0].object.userData.product, pHits[0].object);
         const sHits = raycaster.intersectObjects(shopperGroups.map(s => s.hitMesh));
-        if (sHits.length) {
-          const info = sHits[0].object.userData.shopper;
-          document.getElementById('shopper-name').textContent = info.name;
-          document.getElementById('shopper-message').textContent = info.greeting;
-          const badge = document.getElementById('shopper-avatar-badge');
-          badge.textContent = info.avatarLetter; badge.style.backgroundColor = info.badgeBg;
-          return document.getElementById('shopper-bubble').classList.remove('hidden');
-        }
+        if (sHits.length) { const info = sHits[0].object.userData.shopper; document.getElementById('shopper-name').textContent = info.name; document.getElementById('shopper-message').textContent = info.greeting; const badge = document.getElementById('shopper-avatar-badge'); badge.textContent = info.avatarLetter; badge.style.backgroundColor = info.badgeBg; return document.getElementById('shopper-bubble').classList.remove('hidden'); }
         if (raycaster.intersectObjects(cashierHitMeshes).length) return openCheckoutModal();
-        const wHits = raycaster.intersectObjects(waypointMeshes);
-        if (wHits.length) moveToWaypoint(wHits[0].object.userData.waypointIndex);
+        const wHits = raycaster.intersectObjects(waypointMeshes); if (wHits.length) moveToWaypoint(wHits[0].object.userData.waypointIndex);
       }
     }
 
@@ -929,13 +726,10 @@
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
+      const dt = Math.min(clock.getDelta(), 0.05), elapsed = clock.getElapsedTime();
 
       if (moveState.forward || moveState.backward || moveState.left || moveState.right) {
-        const speed = 3.2 * dt;
-        const fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw);
-        const rx = Math.cos(cameraYaw), rz = -Math.sin(cameraYaw);
+        const speed = 3.2 * dt, fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw), rx = Math.cos(cameraYaw), rz = -Math.sin(cameraYaw);
         let dx = 0, dz = 0;
         if (moveState.forward) { dx += fx * speed; dz += fz * speed; }
         if (moveState.backward) { dx -= fx * speed; dz -= fz * speed; }
@@ -953,14 +747,11 @@
       cameraPitch += (desiredPitch - cameraPitch) * (1 - Math.exp(-12 * dt));
 
       camera.position.copy(currentCamPos);
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = cameraYaw;
-      camera.rotation.x = cameraPitch;
+      camera.rotation.order = 'YXZ'; camera.rotation.y = cameraYaw; camera.rotation.x = cameraPitch;
 
       shopperGroups.forEach(s => {
         s.group.position.z += s.dir * s.speed * dt;
-        if (s.group.position.z > 6.5) s.dir = -1;
-        if (s.group.position.z < -6.5) s.dir = 1;
+        if (s.group.position.z > 6.5) s.dir = -1; if (s.group.position.z < -6.5) s.dir = 1;
         s.group.rotation.y = s.dir > 0 ? 0 : Math.PI;
         const swing = Math.sin(elapsed * 4.2 + s.phase) * 0.25;
         s.legL.rotation.x = swing; s.legR.rotation.x = -swing;
