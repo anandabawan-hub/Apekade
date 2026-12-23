@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FreshMart 3D v30 • Virtual Supermarket</title>
+  <title>FreshMart 3D v32 • Virtual Supermarket</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -30,6 +30,14 @@
       from { opacity: 0; transform: translate(-50%, 10px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
+    .ball-pad {
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.28), rgba(15,23,42,0.92) 68%);
+      box-shadow: inset 0 2px 10px rgba(255,255,255,0.14), 0 14px 30px rgba(0,0,0,0.42);
+    }
+    .ball-core {
+      background: radial-gradient(circle at 30% 26%, #a7f3d0 0%, #10b981 36%, #065f46 82%, #022c22 100%);
+      box-shadow: 0 8px 18px rgba(16,185,129,0.35), inset 0 -4px 8px rgba(0,0,0,0.35);
+    }
   </style>
 </head>
 <body class="text-slate-900">
@@ -40,12 +48,12 @@
   <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 pointer-events-none">
     <div class="glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-        v30
+        v32
       </div>
       <div class="leading-tight">
         <div class="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
           <span>FreshMart 3D</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v30</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">v32</span>
           <span id="compass-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-sky-300">N 0°</span>
         </div>
         <div class="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
@@ -84,6 +92,16 @@
       Lock Front
     </button>
 
+    <button id="stand-btn" class="glass-dark pointer-events-auto text-amber-300 rounded-full px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-900 transition active:scale-95">
+      Stand Up
+    </button>
+
+    <button id="gps-toggle" class="glass pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 hover:bg-white transition active:scale-95">
+      <span id="gps-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+      <span>GPS:</span>
+      <span id="gps-state">OFF</span>
+    </button>
+
     <button id="step-toggle" class="glass pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 hover:bg-white transition active:scale-95">
       <span id="step-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
       <span>Step:</span>
@@ -115,7 +133,7 @@
   <div id="sensor-debug-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md glass-dark text-white rounded-2xl px-3.5 py-2.5 text-[11px] space-y-1.5 shadow-xl" style="top: 114px;">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 font-semibold">
-        <span class="text-slate-400">v30 • HTTPS:</span>
+        <span class="text-slate-400">v32 • HTTPS:</span>
         <span id="dbg-secure" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-200">Checking...</span>
       </div>
       <button id="dbg-hide-btn" class="text-slate-400 hover:text-white text-xs font-semibold px-1">Hide</button>
@@ -125,24 +143,37 @@
       <div class="truncate"><span class="text-slate-400">Orient:</span> <span id="dbg-orient">No events</span></div>
       <div class="truncate"><span class="text-slate-400">Events:</span> <span id="dbg-orient-cnt">0</span></div>
       <div class="truncate"><span class="text-slate-400">Acc/Peak:</span> <span id="dbg-acc">0.00 / 0.00</span></div>
-      <div class="truncate"><span class="text-slate-400">Steps:</span> <span id="dbg-steps">0</span></div>
+      <div class="truncate"><span class="text-slate-400">Height:</span> <span id="dbg-height">1.62m</span></div>
+      <div class="col-span-2 truncate"><span class="text-slate-400">GPS:</span> <span id="dbg-gps">OFF (no floor height)</span></div>
     </div>
   </div>
 
   <!-- Hint Banner -->
-  <div id="nav-hint" class="fixed left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700" style="bottom: 165px;">
+  <div id="nav-hint" class="fixed left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700" style="bottom: 185px;">
     <div class="glass-dark text-white/95 rounded-full px-3.5 py-1 text-[10px] sm:text-xs font-medium tracking-wide whitespace-nowrap shadow-lg">
-      v30 • Gyro + Drag both active • Tap Lock Front to reset
+      v32 • Ball: Drag 360° • Tap = Glide/Stop • 2x Tap = Stand
     </div>
   </div>
 
-  <!-- Virtual D-Pad -->
+  <!-- Existing Virtual D-Pad (kept intact on bottom-left) -->
   <div id="virtual-dpad" class="fixed left-3 sm:left-5 z-20 flex flex-col items-center gap-1 select-none" style="bottom: 76px;">
     <button id="dpad-up" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▲</button>
     <div class="flex items-center gap-1">
       <button id="dpad-left" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">◀</button>
       <button id="dpad-down" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▼</button>
       <button id="dpad-right" class="glass-dark text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold active:scale-90 active:bg-emerald-600 transition shadow-lg">▶</button>
+    </div>
+  </div>
+
+  <!-- Thumb Ball Joystick (bottom-right) -->
+  <div class="fixed right-3 sm:right-5 z-20 flex flex-col items-center gap-1.5 select-none" style="bottom: 76px;">
+    <div id="glide-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 text-slate-200 border border-white/15">
+      IDLE
+    </div>
+    <div id="ball-joystick" class="ball-pad w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-white/25 relative flex items-center justify-center touch-none">
+      <div id="ball-core" class="ball-core w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/50 flex items-center justify-center text-[10px] font-bold text-white tracking-wider transition-transform duration-75">
+        GO
+      </div>
     </div>
   </div>
 
@@ -217,7 +248,11 @@
   </div>
 
   <script>
-    const VERSION = 'v30';
+    const VERSION = 'v32';
+    const EYE_HEIGHT = 1.62;
+    const MIN_CRAWL_HEIGHT = 0.28;
+    const MAX_HEIGHT = 1.88;
+
     const toastEl = document.getElementById('toast');
     const toastText = document.getElementById('toast-text');
     let toastTimer = null;
@@ -254,17 +289,16 @@
     ];
 
     const WAYPOINTS = [
-      { name: 'Start', pos: new THREE.Vector3(0, 1.62, 10.5) },
-      { name: 'Front Aisle', pos: new THREE.Vector3(0, 1.62, 5.5) },
-      { name: 'Mid Aisle', pos: new THREE.Vector3(0, 1.62, 0.5) },
-      { name: 'End Aisle', pos: new THREE.Vector3(0, 1.62, -4.5) },
-      { name: 'Cashier', pos: new THREE.Vector3(0, 1.62, -8.2) }
+      { name: 'Start', pos: new THREE.Vector3(0, EYE_HEIGHT, 10.5) },
+      { name: 'Front Aisle', pos: new THREE.Vector3(0, EYE_HEIGHT, 5.5) },
+      { name: 'Mid Aisle', pos: new THREE.Vector3(0, EYE_HEIGHT, 0.5) },
+      { name: 'End Aisle', pos: new THREE.Vector3(0, EYE_HEIGHT, -4.5) },
+      { name: 'Cashier', pos: new THREE.Vector3(0, EYE_HEIGHT, -8.2) }
     ];
 
     let cart = {};
     let selectedProduct = null, selectedMesh = null, originalEmissive = null;
 
-    // Combined look state: manual drag offsets stay active alongside gyro deltas
     let cameraYaw = 0, cameraPitch = -0.02;
     let manualYaw = 0, manualPitch = -0.02;
     let gyroYawTarget = 0, gyroPitchTarget = 0;
@@ -273,14 +307,18 @@
     let targetCamPos = WAYPOINTS[0].pos.clone();
     let activeWaypointIndex = 0;
 
+    // Ball-tap auto-glide / crawl toggle
+    let ballGlideActive = false;
+
     let isDragging = false, dragDistance = 0;
     let lastPointerPos = { x: 0, y: 0 };
 
-    // True 360 Compass/Heading Gyro state
+    // Gyro state
     let gyroEnabled = false;
-    let headingBase = null;
-    let pitchBase = null;
-    let orientEventCount = 0;
+    let headingBase = null, pitchBase = null, orientEventCount = 0;
+
+    // GPS readout
+    let gpsWatchId = null, gpsEnabled = false;
 
     // Step walk state
     let stepWalkEnabled = false, stepSensitivity = 'high';
@@ -309,6 +347,27 @@
       return THREE.MathUtils.degToRad(-diff);
     }
 
+    function setGlideUI(active) {
+      ballGlideActive = active;
+      const badge = document.getElementById('glide-badge');
+      const core = document.getElementById('ball-core');
+      if (badge) {
+        badge.textContent = active ? 'GLIDING' : 'IDLE';
+        badge.className = active
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white border border-emerald-300/40 animate-pulse'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 text-slate-200 border border-white/15';
+      }
+      if (core) core.textContent = active ? 'STOP' : 'GO';
+    }
+
+    function standUpToEyeLevel() {
+      setGlideUI(false);
+      targetCamPos.y = EYE_HEIGHT;
+      manualPitch = 0;
+      gyroPitchTarget = 0;
+      showToast(`${VERSION} • Eye-level (${EYE_HEIGHT}m)`);
+    }
+
     function initDebugBar() {
       const secureBadge = document.getElementById('dbg-secure');
       if (window.isSecureContext) {
@@ -323,168 +382,180 @@
       document.getElementById('dbg-hide-btn').addEventListener('click', () => bar.classList.add('hidden'));
     }
 
+    function toggleGpsReadout() {
+      const dot = document.getElementById('gps-dot'), stateEl = document.getElementById('gps-state'), dbgGps = document.getElementById('dbg-gps');
+      if (!gpsEnabled) {
+        if (!('geolocation' in navigator)) return showToast('GPS not supported');
+        gpsEnabled = true; dot.classList.remove('bg-slate-400'); dot.classList.add('bg-sky-500', 'animate-pulse'); stateEl.textContent = 'ON'; dbgGps.textContent = 'Requesting...';
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const { latitude, longitude, accuracy, altitude } = pos.coords;
+            const altTxt = typeof altitude === 'number' && !Number.isNaN(altitude) ? `${altitude.toFixed(1)}m` : 'N/A';
+            dbgGps.textContent = `${latitude.toFixed(5)}, ${longitude.toFixed(5)} ±${Math.round(accuracy)}m | alt:${altTxt}`;
+          },
+          (err) => { dbgGps.textContent = `Err: ${err.message}`; showToast(`GPS: ${err.message}`); },
+          { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+        );
+        showToast(`${VERSION} • GPS readout ON`);
+      } else {
+        gpsEnabled = false; if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null;
+        dot.classList.add('bg-slate-400'); dot.classList.remove('bg-sky-500', 'animate-pulse'); stateEl.textContent = 'OFF'; dbgGps.textContent = 'OFF (no floor height)';
+      }
+    }
+
     function lockFrontDirection() {
-      headingBase = null;
-      pitchBase = null;
-      gyroYawTarget = 0;
-      gyroPitchTarget = 0;
-      manualYaw = 0;
-      manualPitch = 0;
+      headingBase = null; pitchBase = null; gyroYawTarget = 0; gyroPitchTarget = 0; manualYaw = 0; manualPitch = 0;
       showToast(`${VERSION} • Front & manual offset reset`);
     }
 
     function handleDeviceOrientation(e) {
       if (e.beta === null && e.alpha === null) return;
       orientEventCount += 1;
-
       let heading = null;
-      if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
-        heading = e.webkitCompassHeading;
-      } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
-        heading = (360 - e.alpha) % 360;
-      }
-
+      if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) heading = e.webkitCompassHeading;
+      else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) heading = (360 - e.alpha) % 360;
       const compassEl = document.getElementById('compass-pill');
       if (heading !== null && compassEl) compassEl.textContent = degToCompass(heading);
-
-      const b = typeof e.beta === 'number' ? e.beta.toFixed(0) : '-';
-      const g = typeof e.gamma === 'number' ? e.gamma.toFixed(0) : '-';
-      const h = heading !== null ? heading.toFixed(0) : '-';
-      document.getElementById('dbg-orient').textContent = `h:${h} b:${b} g:${g}`;
+      document.getElementById('dbg-orient').textContent = `h:${heading !== null ? heading.toFixed(0) : '-'} b:${typeof e.beta === 'number' ? e.beta.toFixed(0) : '-'} g:${typeof e.gamma === 'number' ? e.gamma.toFixed(0) : '-'}`;
       document.getElementById('dbg-orient-cnt').textContent = orientEventCount;
-
       if (!gyroEnabled) return;
-
       if (heading !== null && headingBase === null) headingBase = heading;
       if (typeof e.beta === 'number' && pitchBase === null) pitchBase = e.beta;
-
-      if (heading !== null && headingBase !== null) {
-        gyroYawTarget = shortestAngleDiffRad(heading, headingBase);
-      }
-
-      if (typeof e.beta === 'number' && pitchBase !== null) {
-        const dBeta = THREE.MathUtils.clamp(e.beta - pitchBase, -45, 45);
-        gyroPitchTarget = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-dBeta * 0.55), -0.45, 0.35);
-      }
+      if (heading !== null && headingBase !== null) gyroYawTarget = shortestAngleDiffRad(heading, headingBase);
+      if (typeof e.beta === 'number' && pitchBase !== null) gyroPitchTarget = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(-(e.beta - pitchBase) * 0.72), -0.62, 0.52);
     }
 
     async function toggleGyroLook() {
-      const dot = document.getElementById('gyro-dot');
-      const stateEl = document.getElementById('gyro-state');
-
+      const dot = document.getElementById('gyro-dot'), stateEl = document.getElementById('gyro-state');
       if (!gyroEnabled) {
         if (typeof DeviceOrientationEvent === 'undefined') return showToast('Gyro not supported');
         try {
-          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-            if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return showToast('Permission denied');
-          }
-          gyroEnabled = true;
-          // Keep current manualYaw/manualPitch so user can still fine-tune with touch drag
-          headingBase = null;
-          pitchBase = null;
-          gyroYawTarget = 0;
-          gyroPitchTarget = 0;
+          if (typeof DeviceOrientationEvent.requestPermission === 'function' && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return showToast('Permission denied');
+          gyroEnabled = true; headingBase = null; pitchBase = null; gyroYawTarget = 0; gyroPitchTarget = 0;
           window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
-          if ('deviceorientationabsolute' in window) {
-            window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, { passive: true });
-          }
-          dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse');
-          stateEl.textContent = 'ON';
-          showToast(`${VERSION} • Gyro 360 + Touch Drag ON`);
-        } catch {
-          showToast('Could not enable Gyro 360');
-        }
+          if ('deviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, { passive: true });
+          dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse'); stateEl.textContent = 'ON';
+          showToast(`${VERSION} • Gyro 360 + Ball ON`);
+        } catch { showToast('Could not enable Gyro 360'); }
       } else {
-        gyroEnabled = false;
-        // Bake current gyro angle into manual offset so turning gyro off doesn't snap back
-        manualYaw += gyroYawTarget;
-        manualPitch = THREE.MathUtils.clamp(manualPitch + gyroPitchTarget, -0.75, 0.65);
-        gyroYawTarget = 0;
-        gyroPitchTarget = 0;
-        window.removeEventListener('deviceorientation', handleDeviceOrientation);
-        window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation);
-        dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse');
-        stateEl.textContent = 'OFF';
-        showToast(`${VERSION} • Gyro 360 OFF (angle kept)`);
+        gyroEnabled = false; manualYaw += gyroYawTarget; manualPitch = THREE.MathUtils.clamp(manualPitch + gyroPitchTarget, -0.82, 0.72);
+        gyroYawTarget = 0; gyroPitchTarget = 0;
+        window.removeEventListener('deviceorientation', handleDeviceOrientation); window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation);
+        dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse'); stateEl.textContent = 'OFF';
       }
     }
 
     function advanceOneStep() {
       stepCount += 1;
-      document.getElementById('step-count').textContent = stepCount;
-      document.getElementById('dbg-steps').textContent = stepCount;
       const fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw);
-      const nextX = THREE.MathUtils.clamp(targetCamPos.x + fx * 0.72, -1.65, 1.65);
-      const nextZ = THREE.MathUtils.clamp(targetCamPos.z + fz * 0.72, -9.2, 11.2);
-      targetCamPos.set(nextX, 1.62, nextZ);
-      if (nextZ <= -8.0 && activeWaypointIndex !== WAYPOINTS.length - 1) {
-        activeWaypointIndex = WAYPOINTS.length - 1;
-        setTimeout(() => openCheckoutModal(), 550);
-      }
+      targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + fx * 0.72, -2.15, 2.15);
+      targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + fz * 0.72, -9.2, 11.2);
     }
 
     function handleDeviceMotion(e) {
       let mag = 0;
       const acc = e.acceleration, accG = e.accelerationIncludingGravity;
-      if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
-        mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
-      } else if (accG && accG.x !== null) {
+      if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+      else if (accG && accG.x !== null) {
         const a = 0.85;
-        gravityVec.x = a * gravityVec.x + (1 - a) * (accG.x || 0);
-        gravityVec.y = a * gravityVec.y + (1 - a) * (accG.y || 0);
-        gravityVec.z = a * gravityVec.z + (1 - a) * (accG.z || 0);
+        gravityVec.x = a * gravityVec.x + (1 - a) * (accG.x || 0); gravityVec.y = a * gravityVec.y + (1 - a) * (accG.y || 0); gravityVec.z = a * gravityVec.z + (1 - a) * (accG.z || 0);
         mag = Math.hypot((accG.x || 0) - gravityVec.x, (accG.y || 0) - gravityVec.y, (accG.z || 0) - gravityVec.z);
       } else return;
-
       if (mag > peakDeltaAcc) peakDeltaAcc = mag;
       document.getElementById('dbg-acc').textContent = `${mag.toFixed(2)} / ${peakDeltaAcc.toFixed(2)}`;
       if (!stepWalkEnabled) return;
-      const cfg = STEP_THRESHOLDS[stepSensitivity] || STEP_THRESHOLDS.high;
-      const now = performance.now();
+      const cfg = STEP_THRESHOLDS[stepSensitivity] || STEP_THRESHOLDS.high, now = performance.now();
       if (mag < cfg.reset) stepArmed = true;
-      if (stepArmed && mag >= cfg.peak && now - lastStepTime > cfg.gap) {
-        stepArmed = false; lastStepTime = now; advanceOneStep();
-      }
+      if (stepArmed && mag >= cfg.peak && now - lastStepTime > cfg.gap) { stepArmed = false; lastStepTime = now; advanceOneStep(); }
     }
 
     async function toggleStepWalk() {
-      const dot = document.getElementById('step-dot'), stateEl = document.getElementById('step-state');
-      const counterPill = document.getElementById('step-counter-pill'), testStepBtn = document.getElementById('test-step-btn');
+      const dot = document.getElementById('step-dot'), stateEl = document.getElementById('step-state'), counterPill = document.getElementById('step-counter-pill'), testStepBtn = document.getElementById('test-step-btn');
       if (!stepWalkEnabled) {
         try {
-          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-            if ((await DeviceMotionEvent.requestPermission()) !== 'granted') return showToast('Permission denied');
-          }
-          stepWalkEnabled = true;
-          window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
-          dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse');
-          stateEl.textContent = 'ON'; counterPill.classList.remove('hidden'); testStepBtn.classList.remove('hidden');
-          showToast(`${VERSION} • Step ON`);
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function' && (await DeviceMotionEvent.requestPermission()) !== 'granted') return showToast('Permission denied');
+          stepWalkEnabled = true; window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+          dot.classList.remove('bg-slate-400'); dot.classList.add('bg-emerald-500', 'animate-pulse'); stateEl.textContent = 'ON'; counterPill.classList.remove('hidden'); testStepBtn.classList.remove('hidden');
         } catch { showToast('Could not enable Step Walk'); }
       } else {
-        stepWalkEnabled = false;
-        window.removeEventListener('devicemotion', handleDeviceMotion);
-        dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse');
-        stateEl.textContent = 'OFF'; counterPill.classList.add('hidden'); testStepBtn.classList.add('hidden');
-        showToast(`${VERSION} • Step OFF`);
+        stepWalkEnabled = false; window.removeEventListener('devicemotion', handleDeviceMotion);
+        dot.classList.add('bg-slate-400'); dot.classList.remove('bg-emerald-500', 'animate-pulse'); stateEl.textContent = 'OFF'; counterPill.classList.add('hidden'); testStepBtn.classList.add('hidden');
       }
     }
 
     document.getElementById('gyro-toggle').addEventListener('click', toggleGyroLook);
     document.getElementById('gyro-recenter').addEventListener('click', lockFrontDirection);
+    document.getElementById('stand-btn').addEventListener('click', standUpToEyeLevel);
+    document.getElementById('gps-toggle').addEventListener('click', toggleGpsReadout);
     document.getElementById('step-toggle').addEventListener('click', toggleStepWalk);
     document.getElementById('step-sens').addEventListener('change', (e) => { stepSensitivity = e.target.value; showToast(`Sens: ${e.target.value.toUpperCase()}`); });
-    document.getElementById('test-step-btn').addEventListener('click', () => { advanceOneStep(); showToast(`Step ${stepCount}`); });
+    document.getElementById('test-step-btn').addEventListener('click', () => { advanceOneStep(); document.getElementById('step-count').textContent = stepCount; });
 
     function bindDpadButton(id, dir) {
       const btn = document.getElementById(id);
       if (!btn) return;
-      const start = (e) => { e.preventDefault(); moveState[dir] = true; };
+      const start = (e) => { e.preventDefault(); setGlideUI(false); moveState[dir] = true; };
       const end = (e) => { e.preventDefault(); moveState[dir] = false; };
       btn.addEventListener('mousedown', start); btn.addEventListener('mouseup', end); btn.addEventListener('mouseleave', end);
       btn.addEventListener('touchstart', start, { passive: false }); btn.addEventListener('touchend', end, { passive: false }); btn.addEventListener('touchcancel', end, { passive: false });
     }
     bindDpadButton('dpad-up', 'forward'); bindDpadButton('dpad-down', 'backward'); bindDpadButton('dpad-left', 'left'); bindDpadButton('dpad-right', 'right');
+
+    // Thumb Ball Joystick: Drag = 360° Yaw/Pitch, Tap = Glide/Stop, Double Tap = Stand Up
+    const ballPad = document.getElementById('ball-joystick');
+    const ballCore = document.getElementById('ball-core');
+    let ballActive = false, ballLast = { x: 0, y: 0 }, ballMoved = 0, lastBallTap = 0;
+
+    function resetBallCore() {
+      if (ballCore) ballCore.style.transform = 'translate(0px, 0px)';
+    }
+
+    function onBallStart(clientX, clientY) {
+      ballActive = true;
+      ballLast = { x: clientX, y: clientY };
+      ballMoved = 0;
+    }
+
+    function onBallMove(clientX, clientY) {
+      if (!ballActive) return;
+      const dx = clientX - ballLast.x;
+      const dy = clientY - ballLast.y;
+      ballMoved += Math.hypot(dx, dy);
+      manualYaw -= dx * 0.0085;
+      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0068, -0.82, 0.72);
+      ballLast = { x: clientX, y: clientY };
+
+      if (ballCore) {
+        const clampedX = THREE.MathUtils.clamp(dx * 1.4, -22, 22);
+        const clampedY = THREE.MathUtils.clamp(dy * 1.4, -22, 22);
+        ballCore.style.transform = `translate(${clampedX}px, ${clampedY}px)`;
+      }
+    }
+
+    function onBallEnd() {
+      if (!ballActive) return;
+      ballActive = false;
+      resetBallCore();
+
+      if (ballMoved < 9) {
+        const now = performance.now();
+        if (now - lastBallTap < 320) {
+          lastBallTap = 0;
+          standUpToEyeLevel();
+          return;
+        }
+        lastBallTap = now;
+        setGlideUI(!ballGlideActive);
+        showToast(ballGlideActive ? `${VERSION} • Gliding to angle (Tap to stop)` : `${VERSION} • Stopped`);
+      }
+    }
+
+    ballPad.addEventListener('mousedown', e => { e.stopPropagation(); onBallStart(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e => { if (ballActive) onBallMove(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { if (ballActive) onBallEnd(); });
+    ballPad.addEventListener('touchstart', e => { e.stopPropagation(); if (e.touches.length === 1) onBallStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+    window.addEventListener('touchmove', e => { if (ballActive && e.touches.length === 1) onBallMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', () => { if (ballActive) onBallEnd(); });
 
     // Three.js Scene
     const container = document.getElementById('canvas-container');
@@ -492,7 +563,7 @@
     scene.background = new THREE.Color('#e2e8f0');
     scene.fog = new THREE.Fog('#e2e8f0', 14, 34);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.08, 60);
     camera.position.copy(WAYPOINTS[0].pos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -662,7 +733,8 @@
 
     function moveToWaypoint(index) {
       const wp = WAYPOINTS[index]; if (!wp) return;
-      activeWaypointIndex = index; targetCamPos.copy(wp.pos);
+      setGlideUI(false);
+      activeWaypointIndex = index; targetCamPos.set(wp.pos.x, targetCamPos.y, wp.pos.z);
       document.querySelectorAll('.wp-btn').forEach(btn => {
         const active = Number(btn.dataset.wp) === index;
         btn.classList.toggle('bg-emerald-600', active); btn.classList.toggle('text-white', active); btn.classList.toggle('shadow-sm', active); btn.classList.toggle('text-slate-700', !active);
@@ -716,7 +788,7 @@
     });
     document.querySelectorAll('.wp-btn').forEach(btn => btn.addEventListener('click', () => moveToWaypoint(Number(btn.dataset.wp))));
     document.getElementById('close-bubble').addEventListener('click', () => document.getElementById('shopper-bubble').classList.add('hidden'));
-    setTimeout(() => { const h = document.getElementById('nav-hint'); if (h) h.style.opacity = '0'; }, 6500);
+    setTimeout(() => { const h = document.getElementById('nav-hint'); if (h) h.style.opacity = '0'; }, 7000);
 
     document.getElementById('audio-toggle').addEventListener('click', () => {
       const icon = document.getElementById('audio-icon'), label = document.getElementById('audio-label');
@@ -737,7 +809,7 @@
       if (!isDragging) return;
       const dx = x - lastPointerPos.x, dy = y - lastPointerPos.y; dragDistance += Math.hypot(dx, dy);
       manualYaw -= dx * 0.005;
-      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.75, 0.65);
+      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.82, 0.72);
       lastPointerPos = { x, y };
     }
     function onPointerUp(x, y) {
@@ -764,30 +836,50 @@
     window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
     const clock = new THREE.Clock();
+    const forwardVec = new THREE.Vector3();
+
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05), elapsed = clock.getElapsedTime();
 
       if (moveState.forward || moveState.backward || moveState.left || moveState.right) {
-        const speed = 3.2 * dt, fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw), rx = Math.cos(cameraYaw), rz = -Math.sin(cameraYaw);
+        const speed = 3.6 * dt, fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw), rx = Math.cos(cameraYaw), rz = -Math.sin(cameraYaw);
         let dx = 0, dz = 0;
         if (moveState.forward) { dx += fx * speed; dz += fz * speed; }
         if (moveState.backward) { dx -= fx * speed; dz -= fz * speed; }
         if (moveState.right) { dx += rx * speed; dz += rz * speed; }
         if (moveState.left) { dx -= rx * speed; dz -= rz * speed; }
-        targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + dx, -1.65, 1.65);
+        targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + dx, -2.15, 2.15);
         targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + dz, -9.2, 11.2);
       }
 
-      const desiredYaw = manualYaw + (gyroEnabled ? gyroYawTarget : 0);
-      const desiredPitch = THREE.MathUtils.clamp(manualPitch + (gyroEnabled ? gyroPitchTarget : 0), -0.75, 0.65);
+      // Ball-tap auto-glide along current 3D view vector (including descending/crawling near floor)
+      if (ballGlideActive) {
+        forwardVec.set(0, 0, -1).applyEuler(new THREE.Euler(cameraPitch, cameraYaw, 0, 'YXZ')).normalize();
+        const glideSpeed = 2.4 * dt;
+        targetCamPos.x = THREE.MathUtils.clamp(targetCamPos.x + forwardVec.x * glideSpeed, -2.15, 2.15);
+        targetCamPos.z = THREE.MathUtils.clamp(targetCamPos.z + forwardVec.z * glideSpeed, -9.2, 11.2);
+        targetCamPos.y = THREE.MathUtils.clamp(targetCamPos.y + forwardVec.y * glideSpeed * 0.85, MIN_CRAWL_HEIGHT, MAX_HEIGHT);
 
-      currentCamPos.lerp(targetCamPos, 1 - Math.exp(-7.5 * dt));
+        // Stop automatically if hitting floor while still pitched downward
+        if (targetCamPos.y <= MIN_CRAWL_HEIGHT + 0.01 && forwardVec.y < -0.15) {
+          setGlideUI(false);
+          showToast(`${VERSION} • Floor crawl level (drag ball to level out)`);
+        }
+      }
+
+      const desiredYaw = manualYaw + (gyroEnabled ? gyroYawTarget : 0);
+      const desiredPitch = THREE.MathUtils.clamp(manualPitch + (gyroEnabled ? gyroPitchTarget : 0), -0.82, 0.72);
+
+      currentCamPos.lerp(targetCamPos, 1 - Math.exp(-8.5 * dt));
       cameraYaw += (desiredYaw - cameraYaw) * (1 - Math.exp(-12 * dt));
       cameraPitch += (desiredPitch - cameraPitch) * (1 - Math.exp(-12 * dt));
 
       camera.position.copy(currentCamPos);
       camera.rotation.order = 'YXZ'; camera.rotation.y = cameraYaw; camera.rotation.x = cameraPitch;
+
+      const hEl = document.getElementById('dbg-height');
+      if (hEl) hEl.textContent = `${currentCamPos.y.toFixed(2)}m`;
 
       shopperGroups.forEach(s => {
         s.group.position.z += s.dir * s.speed * dt;
