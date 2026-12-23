@@ -207,7 +207,7 @@
       try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch {}
     }
     const inferredOwner = (location.hostname || '').split('.')[0] || 'anandabawan-hub';
-    let ghConfig = Object.assign({ owner: inferredOwner, repo: `${inferredOwner}.github.io`, branch: 'main', token: '' }, loadGhConfig());
+    let ghConfig = Object.assign({ owner: inferredOwner, repo: 'Apekade', branch: 'main', token: '' }, loadGhConfig());
 
     function loadCatalog() {
       try {
@@ -502,21 +502,67 @@
     document.querySelectorAll('.wp-btn').forEach(btn => btn.addEventListener('click', () => { const wp = WAYPOINTS[Number(btn.dataset.wp)]; if (wp) targetCamPos.copy(wp); }));
 
     const dom = renderer.domElement;
-    dom.addEventListener('mousedown', e => { isDragging = true; dragDistance = 0; lastPointerPos = { x: e.clientX, y: e.clientY }; });
-    window.addEventListener('mousemove', e => { if (!isDragging) return; const dx = e.clientX - lastPointerPos.x, dy = e.clientY - lastPointerPos.y; dragDistance += Math.hypot(dx, dy); manualYaw -= dx * 0.005; manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.82, 0.72); lastPointerPos = { x: e.clientX, y: e.clientY }; });
-    window.addEventListener('mouseup', e => {
-      if (!isDragging) return; isDragging = false;
-      if (dragDistance < 8) {
-        const r = dom.getBoundingClientRect(); pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-        raycaster.setFromCamera(pointerNDC, camera);
-        const hits = raycaster.intersectObjects(productMeshes);
-        if (hits.length) {
-          const p = hits[0].object.userData.product; selectedProduct = p;
-          document.getElementById('ps-name').textContent = p.name; document.getElementById('ps-weight').textContent = p.weight; document.getElementById('ps-price').textContent = `Rs. ${p.price.toLocaleString()}`;
-          const sh = document.getElementById('product-sheet'); sh.classList.remove('sheet-exit'); sh.classList.add('sheet-enter');
-        }
+
+    function openProductFromClientPos(clientX, clientY) {
+      const r = dom.getBoundingClientRect();
+      pointerNDC.x = ((clientX - r.left) / r.width) * 2 - 1;
+      pointerNDC.y = -((clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(productMeshes);
+      if (hits.length) {
+        const p = hits[0].object.userData.product;
+        selectedProduct = p;
+        document.getElementById('ps-name').textContent = p.name;
+        document.getElementById('ps-weight').textContent = p.weight;
+        document.getElementById('ps-price').textContent = `Rs. ${p.price.toLocaleString()}`;
+        const sh = document.getElementById('product-sheet');
+        sh.classList.remove('sheet-exit');
+        sh.classList.add('sheet-enter');
       }
+    }
+
+    dom.addEventListener('mousedown', e => { isDragging = true; dragDistance = 0; lastPointerPos = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('mousemove', e => {
+      if (!isDragging || ballActive) return;
+      const dx = e.clientX - lastPointerPos.x, dy = e.clientY - lastPointerPos.y;
+      dragDistance += Math.hypot(dx, dy);
+      manualYaw -= dx * 0.005;
+      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0038, -0.82, 0.72);
+      lastPointerPos = { x: e.clientX, y: e.clientY };
     });
+    window.addEventListener('mouseup', e => {
+      if (!isDragging) return;
+      isDragging = false;
+      if (dragDistance < 8) openProductFromClientPos(e.clientX, e.clientY);
+    });
+
+    let touchLookActive = false;
+    let lastTouchPos = { x: 0, y: 0 };
+
+    dom.addEventListener('touchstart', e => {
+      if (ballActive || e.touches.length !== 1) return;
+      touchLookActive = true;
+      dragDistance = 0;
+      lastTouchPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+
+    dom.addEventListener('touchmove', e => {
+      if (!touchLookActive || ballActive || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - lastTouchPos.x, dy = t.clientY - lastTouchPos.y;
+      dragDistance += Math.hypot(dx, dy);
+      manualYaw -= dx * 0.0062;
+      manualPitch = THREE.MathUtils.clamp(manualPitch - dy * 0.0046, -0.82, 0.72);
+      lastTouchPos = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+
+    dom.addEventListener('touchend', e => {
+      if (!touchLookActive) return;
+      touchLookActive = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t && dragDistance < 10) openProductFromClientPos(t.clientX, t.clientY);
+    }, { passive: true });
+
     window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
     const clock = new THREE.Clock(), forwardVec = new THREE.Vector3();
